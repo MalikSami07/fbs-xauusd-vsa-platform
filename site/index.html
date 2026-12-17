@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>XAUUSD FBS Live</title>
+<style>
+  body { margin:0; background:#131722; color:#ddd; font-family:Arial; }
+  #bar { padding:8px; display:flex; align-items:center; }
+  button { background:#2a2e39; color:#ddd; border:0; padding:6px 14px; margin-right:4px; cursor:pointer; }
+  #status { margin-left:12px; font-size:13px; }
+  #chart { height: calc(100vh - 44px); }
+</style>
+</head>
+<body>
+<div id="bar">
+  <button onclick="load('M1')">M1</button>
+  <button onclick="load('M3')">M3</button>
+  <button onclick="load('M5')">M5</button>
+  <button onclick="load('M15')">M15</button>
+  <button onclick="load('M30')">M30</button>
+  <button onclick="load('H1')">H1</button>
+  <button onclick="load('D1')">D1</button>
+  <button onclick="exportLabels()">Export my labels</button>
+  <span id="status">connecting...</span>
+</div>
+<div id="chart"></div>
+
+<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+<script>
+const chart = LightweightCharts.createChart(document.getElementById('chart'), {
+  layout: { background: { color: '#131722' }, textColor: '#ddd' },
+  grid: { vertLines: { color: '#1e222d' }, horzLines: { color: '#1e222d' } },
+  timeScale: { timeVisible: true, secondsVisible: false },
+});
+const UP = '#26a69a', DOWN = '#ff4500';
+const candles = chart.addCandlestickSeries({
+  upColor: UP, downColor: DOWN, borderVisible: false, wickUpColor: UP, wickDownColor: DOWN,
+});
+const volume = chart.addHistogramSeries({ priceFormat: { type: 'volume' }, priceScaleId: 'vol' });
+chart.priceScale('vol').applyOptions({ scaleMargins: { top: 0.8, bottom: 0 } });
+
+let currentTf = 'M5';
+let lastTime = Infinity;          // no live updates until a timeframe has finished loading
+let labels = new Set();
+let modelMarkers = [];
+let liveMarkers = [];
+let aiInfo = '';
+let isOffline = false;
+const statusEl = document.getElementById('status');
+const volColor = c => c.close >= c.open ? UP : DOWN;
+
+const urlApi = new URLSearchParams(location.search).get('api');
+if (urlApi !== null) {
+  if (urlApi) localStorage.setItem('vsa_api_base', urlApi.replace(/\/+$/, ''));
+  else localStorage.removeItem('vsa_api_base');
+}
+const API_BASE = location.hostname === 'localhost' || location.hostname === '127.0.0.1'
+  ? ''
+  : (localStorage.getItem('vsa_api_base') || '');
+
+function drawMarkers() {
+  const mine = [...labels].map(t => ({
+    time: t, position: 'belowBar', color: '#00e5ff', shape: 'square', text: 'MY'
+  }));
+  const aiMap = new Map();
+  modelMarkers.forEach(m => aiMap.set(m.time, m));
+  liveMarkers.forEach(m => aiMap.set(m.time, m));
+  candles.setMarkers(mine.concat([...aiMap.values()]).sort((a, b) => a.time - b.time));
+}
+
+chart.subscribeClick(p => {
+  if (!p.time) return;
+  if (labels.has(p.time)) labels.delete(p.time); else labels.add(p.time);
+  localStorage.setItem('labels_' + currentTf, JSON.stringify([...labels]));
+  drawMarkers();
+});
+
+function exportLabels() {
+  const rows = ['tf,time'];
+  ['M1', 'M3', 'M5', 'M15', 'M30', 'H1'].forEach(tf => {
+    JSON.parse(localStorage.getItem('labels_' + tf) || '[]')
+      .sort((a, b) => a - b)
+      .forEach(t => rows.push(tf + ',' + new Date(t * 1000).toISOString().slice(0, 16).replace('T', ' ')));
+  });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([rows.join('\n')], { type: 'text/csv' }));
+  a.download = 'my_labels_all.csv';
+  a.click();
+}
+
+async function getCandles(tf, count) {
+  if (!API_BASE && (location.hostname.endsWith('.vercel.app') || location.hostname.endsWith('.github.io'))) {
+    throw new Error('static host without api tunnel');
+  }
+  const r = await fetch(API_BASE + '/api/candles?tf=' + tf + '&count=' + count);
+  if (!r.ok) throw new Error('api error');
+  return r.json();
+}
+
+async function refreshLiveSignals(tf) {
+  if (!API_BASE && (location.hostname.endsWith('.vercel.app') || location.hostname.endsWith('.github.io'))) {
+    return;
+  }
+  try {
+    const r = await fetch(API_BASE + '/api/signals?tf=' + tf + '&count=3000');
+    if (!r.ok) return;
+    const res = await r.json();
+    if (tf !== currentTf) return;
+    modelMarkers = [];
+    liveMarkers = Array.isArray(res.markers) ? res.markers : [];
+    const pct = Math.round((res.threshold || 0) * 100);
+    aiInfo = res.untrained
+      ? '  |  AI: no ' + tf + ' labels yet'
+      : '  |  AI flags today: ' + (res.today_count || 0) + ' (total ' + liveMarkers.length + ', min ' + pct + '%)';
+    drawMarkers();
+  } catch (e) {}
+}
+
+async function load(tf) {
+  currentTf = tf;
+  lastTime = Infinity;
+  liveMarkers = [];
+  aiInfo = '';
+  let data;
+  try {
+    data = await getCandles(tf, 3000);
+    isOffline = false;
+  } catch (e) {
+    isOffline = true;
+    data = await (await fetch('data_' + tf + '.json')).json();
+    statusEl.textContent = 'SAVED SNAPSHOT (' + tf + ') - PC live tunnel offline';
+  }
+  if (tf !== currentTf) return;
+  candles.setData(data);
+  volume.setData(data.map(d => ({ time: d.time, value: d.volume, color: volColor(d) })));
+  lastTime = data.length ? data[data.length - 1].time : 0;
+  try {
+    modelMarkers = await (await fetch('model_' + tf + '.json')).json();
+  } catch (e) { modelMarkers = []; }
+  labels = new Set(JSON.parse(localStorage.getItem('labels_' + tf) || '[]'));
+  drawMarkers();
+  chart.timeScale().fitContent();
+  refreshLiveSignals(tf);
+}
+
+// LIVE: every second update the newest candles
+setInterval(async () => {
+  const tf = currentTf;
+  let d;
+  try {
+    d = await getCandles(tf, 2);
+    isOffline = false;
+  } catch (e) {
+    if (!isOffline) statusEl.textContent = 'OFFLINE - is server.py running?';
+    return;
+  }
+  if (tf !== currentTf || !Array.isArray(d) || !d.length) return;
+  try {
+    d.forEach(c => {
+      if (c.time < lastTime) return;     // the chart refuses older candles
+      candles.update(c);
+      volume.update({ time: c.time, value: c.volume, color: volColor(c) });
+      lastTime = c.time;
+    });
+  } catch (e) { console.error(e); }
+  const last = d[d.length - 1];
+  statusEl.textContent = 'LIVE  ' + tf + '  close ' + last.close.toFixed(2) + '  vol ' + last.volume +
+    '  candle ' + new Date(last.time * 1000).toISOString().slice(0, 16).replace('T', ' ') + aiInfo;
+}, 1000);
+
+setInterval(() => refreshLiveSignals(currentTf), 5000);
+
+load('M5');
+</script>
+</body>
+</html>
