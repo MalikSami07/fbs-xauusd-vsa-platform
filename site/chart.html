@@ -78,7 +78,8 @@
       <button class="tf-btn" data-tf="M30" onclick="load('M30')">M30</button>
       <button class="tf-btn" data-tf="H1" onclick="load('H1')">H1</button>
       <button class="tf-btn" data-tf="D1" onclick="load('D1')">D1</button>
-      <button class="tf-btn ml-1" onclick="exportLabels()">Export my labels</button>
+      <button id="aiToggleBtn" class="tf-btn active ml-1" onclick="toggleAiMarkers()">Hide AI Signals</button>
+      <button id="exportBtn" class="tf-btn hidden" onclick="exportLabels()">Export my labels</button>
     </div>
 
     <div class="flex items-center gap-2">
@@ -178,9 +179,16 @@ let lastTime = Infinity;
 let labels = new Set();
 let modelMarkers = [];
 let liveMarkers = [];
+let showAiSignals = true;
 let aiInfo = '';
 let isOffline = false;
 const volMap = new Map();
+
+const urlParams = new URLSearchParams(location.search);
+if (urlParams.get('admin') === '1') localStorage.setItem('vsa_admin', '1');
+if (urlParams.get('admin') === '0') localStorage.removeItem('vsa_admin');
+const IS_ADMIN = location.hostname === 'localhost' || location.hostname === '127.0.0.1' || localStorage.getItem('vsa_admin') === '1';
+if (IS_ADMIN) document.getElementById('exportBtn').classList.remove('hidden');
 
 const statusEl = document.getElementById('status');
 const volColor = c => c.close >= c.open ? UP : DOWN;
@@ -210,13 +218,23 @@ chart.subscribeCrosshairMove(p => {
 });
 
 function drawMarkers() {
-  const mine = [...labels].map(t => ({
+  const mine = IS_ADMIN ? [...labels].map(t => ({
     time: t, position: 'belowBar', color: '#00e5ff', shape: 'square', text: 'MY'
-  }));
+  })) : [];
   const aiMap = new Map();
-  modelMarkers.forEach(m => aiMap.set(m.time, m));
-  liveMarkers.forEach(m => aiMap.set(m.time, m));
+  if (showAiSignals) {
+    modelMarkers.forEach(m => aiMap.set(m.time, m));
+    liveMarkers.forEach(m => aiMap.set(m.time, m));
+  }
   candles.setMarkers(mine.concat([...aiMap.values()]).sort((a, b) => a.time - b.time));
+}
+
+function toggleAiMarkers() {
+  showAiSignals = !showAiSignals;
+  const btn = document.getElementById('aiToggleBtn');
+  btn.textContent = showAiSignals ? 'Hide AI Signals' : 'Show AI Signals';
+  btn.classList.toggle('active', showAiSignals);
+  drawMarkers();
 }
 
 let activeTool = 'cursor';
@@ -373,7 +391,7 @@ drawCanvas.addEventListener('click', e => {
 chart.timeScale().subscribeVisibleTimeRangeChange(renderDrawings);
 
 chart.subscribeClick(p => {
-  if (activeTool !== 'cursor' || !p.time) return;
+  if (!IS_ADMIN || activeTool !== 'cursor' || !p.time) return;
   if (labels.has(p.time)) labels.delete(p.time); else labels.add(p.time);
   localStorage.setItem('labels_' + currentTf, JSON.stringify([...labels]));
   drawMarkers();
