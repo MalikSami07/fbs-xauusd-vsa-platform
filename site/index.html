@@ -1,47 +1,24 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CodeNest × XAUUSD FBS Live</title>
+  <title>XAUUSD FBS Live — VSA AI</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
-    body {
+    html, body {
+      height: 100%;
+      margin: 0;
       background-color: #070b0a;
       color: #ffffff;
       font-family: 'Inter', sans-serif;
     }
     .font-jakarta { font-family: 'Plus Jakarta Sans', sans-serif; }
-    .font-serif-italic { font-family: 'Instrument Serif', serif; font-style: italic; }
-
-    .liquid-glass {
-      position: relative;
-      width: 200px;
-      height: 200px;
-      background: rgba(255, 255, 255, 0.01);
-      background-blend-mode: luminosity;
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
-      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1);
-      border-radius: 20px;
-    }
-    .liquid-glass::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      padding: 1.4px;
-      border-radius: 20px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.06));
-      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-      -webkit-mask-composite: xor;
-      mask-composite: exclude;
-      pointer-events: none;
-    }
 
     .tf-btn {
       background: #141c1a;
@@ -82,292 +59,168 @@
       color: #5ed29c;
     }
 
-    /* Fullscreen terminal mode */
-    #terminal.is-fullscreen {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      background: #070b0a;
-      padding: 8px;
-      margin: 0;
-      max-width: none;
-      height: 100vh;
-    }
     #terminal.is-fullscreen #rightVipPanel { display: none; }
-    #terminal.is-fullscreen #chartWrap { height: calc(100vh - 96px) !important; }
+    #terminal.is-fullscreen #leftToolsPanel { display: none; }
   </style>
 </head>
-<body class="bg-[#070b0a] text-white antialiased overflow-x-hidden">
+<body class="bg-[#070b0a] text-white antialiased flex flex-col h-screen overflow-hidden">
 
-  <!-- Global Navigation -->
-  <header class="fixed top-0 inset-x-0 z-50 border-b border-white/10 bg-[#070b0a]/75 backdrop-blur-md">
-    <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-      <a href="#" class="flex items-center gap-2.5 text-white font-extrabold tracking-tight text-lg">
-        <span class="w-2.5 h-2.5 rounded-full bg-[#5ed29c]"></span>
-        <span>CodeNest</span>
-      </a>
-      <nav class="hidden md:flex items-center gap-8 text-[16px] font-medium">
-        <a href="#terminal" class="hover:text-[#5ed29c] transition">PROJECTS</a>
-        <a href="#terminal" class="hover:text-[#5ed29c] transition">BLOG</a>
-        <a href="#terminal" class="hover:text-[#5ed29c] transition">ABOUT</a>
-        <a href="vip.html" class="hover:text-[#5ed29c] transition">RESUME</a>
-        <a href="vip.html" class="rounded-full bg-[#5ed29c] text-[#070b0a] px-5 py-1.5 text-sm font-bold uppercase tracking-wide hover:opacity-90 transition">
-          VIP Free
-        </a>
-      </nav>
-      <button id="menuOpenBtn" class="md:hidden text-white p-2" aria-label="Open menu">
-        <i data-lucide="menu" class="w-6 h-6"></i>
+  <!-- Top Chart Bar -->
+  <header class="shrink-0 px-3 py-2 border-b border-white/10 bg-[#0b100f] flex flex-wrap items-center justify-between gap-2">
+    <div class="flex flex-wrap items-center gap-1.5">
+      <span class="flex items-center gap-2 font-extrabold text-sm tracking-tight mr-2">
+        <span class="w-2 h-2 rounded-full bg-[#5ed29c]"></span>
+        <span>XAUUSD<span class="text-[#5ed29c]">.</span>VSA</span>
+      </span>
+      <button class="tf-btn" data-tf="M1" onclick="load('M1')">M1</button>
+      <button class="tf-btn" data-tf="M3" onclick="load('M3')">M3</button>
+      <button class="tf-btn active" data-tf="M5" onclick="load('M5')">M5</button>
+      <button class="tf-btn" data-tf="M15" onclick="load('M15')">M15</button>
+      <button class="tf-btn" data-tf="M30" onclick="load('M30')">M30</button>
+      <button class="tf-btn" data-tf="H1" onclick="load('H1')">H1</button>
+      <button class="tf-btn" data-tf="D1" onclick="load('D1')">D1</button>
+      <button class="tf-btn ml-1" onclick="exportLabels()">Export my labels</button>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <span id="status" class="text-xs text-white/80 font-mono">connecting...</span>
+      <button onclick="toggleFullscreen()" class="tf-btn flex items-center gap-1.5">
+        <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+        <span id="viewModeLabel">Full Screen</span>
       </button>
+      <a href="vip.html" class="rounded-full bg-[#5ed29c] text-[#070b0a] px-4 py-1 text-xs font-bold uppercase tracking-wide hover:opacity-90 transition">
+        VIP
+      </a>
     </div>
   </header>
 
-  <!-- Mobile Full-Screen Overlay Menu -->
-  <div id="mobileMenu" class="fixed inset-0 z-50 bg-[#070b0a]/95 backdrop-blur-xl hidden flex-col items-center justify-center gap-8 text-2xl font-bold">
-    <button id="menuCloseBtn" class="absolute top-5 right-6 text-white p-2" aria-label="Close menu">
-      <i data-lucide="x" class="w-7 h-7"></i>
-    </button>
-    <a href="#terminal" class="hover:text-[#5ed29c]" onclick="toggleMobileMenu(false)">PROJECTS</a>
-    <a href="#terminal" class="hover:text-[#5ed29c]" onclick="toggleMobileMenu(false)">BLOG</a>
-    <a href="#terminal" class="hover:text-[#5ed29c]" onclick="toggleMobileMenu(false)">ABOUT</a>
-    <a href="vip.html" class="hover:text-[#5ed29c]" onclick="toggleMobileMenu(false)">RESUME</a>
-    <a href="vip.html" class="rounded-full bg-[#5ed29c] text-[#070b0a] px-8 py-2.5 text-base uppercase">VIP Free</a>
+  <!-- OHLCV Crosshair Readout Bar -->
+  <div id="ohlcvBar" class="shrink-0 px-3 py-1 border-b border-white/5 bg-[#090d0c] text-[11px] font-mono text-white/75 flex flex-wrap items-center gap-4">
+    <span class="text-[#5ed29c] font-bold">XAUUSD • FBS</span>
+    <span id="chTime">Time: --</span>
+    <span id="chOpen">O: --</span>
+    <span id="chHigh">H: --</span>
+    <span id="chLow">L: --</span>
+    <span id="chClose">C: --</span>
+    <span id="chVol">Vol: --</span>
   </div>
 
-  <!-- 1. Hero Section -->
-  <section class="relative min-h-[92vh] flex items-center pt-28 pb-16 overflow-hidden">
-    <video
-      src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261218_054815_a00891fb-e58e-427e-a1bd-97790a8a22f9.mp4"
-      autoplay muted loop playsinline
-      class="absolute inset-0 w-full h-full object-cover opacity-60 pointer-events-none">
-    </video>
-    <div class="absolute inset-0 bg-gradient-to-r from-[#070b0a] via-[#070b0a]/75 to-transparent pointer-events-none"></div>
-    <div class="absolute inset-0 bg-gradient-to-t from-[#070b0a] via-transparent to-[#070b0a]/45 pointer-events-none"></div>
+  <!-- Main 3-Column Workspace (Visible Immediately on Front Page) -->
+  <main id="terminal" class="flex-1 min-h-0 flex flex-col lg:flex-row">
+    <!-- Left Side Dark Panel: Tools + View Size + Rounded VIP Button -->
+    <aside id="leftToolsPanel" class="lg:w-44 shrink-0 border-b lg:border-b-0 lg:border-r border-white/10 bg-[#0a0f0e] p-2.5 flex lg:flex-col justify-between gap-3 overflow-y-auto">
+      <div class="flex lg:flex-col gap-1.5 flex-wrap">
+        <div class="hidden lg:block text-[10px] font-jakarta font-bold uppercase tracking-widest text-white/45 px-1">Tools</div>
+        <button id="toolCursor" class="tool-btn active" onclick="setTool('cursor')">
+          <i data-lucide="crosshair" class="w-4 h-4"></i>
+          <span>Cursor</span>
+        </button>
+        <button id="toolTrend" class="tool-btn" onclick="setTool('trend')">
+          <i data-lucide="trending-up" class="w-4 h-4"></i>
+          <span>Trend Line</span>
+        </button>
+        <button id="toolHline" class="tool-btn" onclick="setTool('hline')">
+          <i data-lucide="minus" class="w-4 h-4"></i>
+          <span>H-Line</span>
+        </button>
+        <button class="tool-btn" onclick="clearDrawings()">
+          <i data-lucide="trash-2" class="w-4 h-4"></i>
+          <span>Clear</span>
+        </button>
 
-    <!-- Desktop Vertical Grid Lines (25%, 50%, 75%) -->
-    <div class="hidden md:block absolute inset-y-0 left-1/4 w-px bg-white/10 pointer-events-none"></div>
-    <div class="hidden md:block absolute inset-y-0 left-1/2 w-px bg-white/10 pointer-events-none"></div>
-    <div class="hidden md:block absolute inset-y-0 left-3/4 w-px bg-white/10 pointer-events-none"></div>
-
-    <!-- Central Top SVG Ellipse Glow -->
-    <svg class="absolute -top-24 left-1/2 -translate-x-1/2 w-[920px] h-[340px] pointer-events-none opacity-65" viewBox="0 0 920 340" fill="none">
-      <defs>
-        <filter id="heroGlow" x="-20%" y="-40%" width="140%" height="180%">
-          <feGaussianBlur stdDeviation="25" />
-        </filter>
-        <linearGradient id="heroGrad" x1="110" y1="120" x2="810" y2="120" gradientUnits="userSpaceOnUse">
-          <stop stop-color="#0f766e" />
-          <stop offset="0.5" stop-color="#5ed29c" />
-          <stop offset="1" stop-color="#06b6d4" />
-        </linearGradient>
-      </defs>
-      <ellipse cx="460" cy="120" rx="350" ry="75" fill="url(#heroGrad)" filter="url(#heroGlow)" />
-    </svg>
-
-    <div class="relative z-10 max-w-7xl mx-auto px-6 w-full">
-      <!-- Liquid Glass Floating Card (200x200px, shifted -50px Y) -->
-      <div class="liquid-glass translate-y-[-50px] p-5 flex flex-col justify-between mb-1">
-        <span class="text-[14px] font-semibold text-[#5ed29c] tracking-wider">[ 2025 ]</span>
-        <div>
-          <p class="text-[18px] leading-snug font-semibold text-white">
-            Taught by <span class="font-serif-italic text-[21px] text-[#5ed29c] font-normal">Industry</span> Professionals
-          </p>
-          <p class="text-[11px] text-white/65 mt-1.5 leading-relaxed">
-            Real-time XAUUSD VSA AI signals, hedging &amp; precision execution.
-          </p>
-        </div>
+        <div class="hidden lg:block pt-2 mt-1 border-t border-white/10 text-[10px] font-jakarta font-bold uppercase tracking-widest text-white/45 px-1">View</div>
+        <button id="btnMedium" class="tool-btn active" onclick="setFullscreen(false)">
+          <i data-lucide="columns-3" class="w-4 h-4"></i>
+          <span>Medium</span>
+        </button>
+        <button id="btnFull" class="tool-btn" onclick="setFullscreen(true)">
+          <i data-lucide="maximize" class="w-4 h-4"></i>
+          <span>Full Screen</span>
+        </button>
       </div>
 
-      <p class="font-jakarta font-bold text-[11px] uppercase tracking-[0.22em] text-[#5ed29c] mb-3">
-        Career-Ready Curriculum
-      </p>
-      <h1 class="font-extrabold uppercase tracking-tight text-[40px] md:text-[72px] leading-[0.98] max-w-4xl">
-        LAUNCH YOUR CODING CAREER<span class="text-[#5ed29c]">.</span>
-      </h1>
-      <p class="text-[14px] text-white/70 max-w-[512px] mt-5 leading-relaxed">
-        Master in-demand coding skills and AI-powered quantitative market analysis with live FBS XAUUSD tick feeds, Buying/Selling Climax detection, and institutional risk tools.
-      </p>
-      <div class="mt-8 flex flex-wrap items-center gap-4">
-        <a href="#terminal" class="inline-flex items-center gap-2.5 rounded-full bg-[#5ed29c] text-[#070b0a] font-bold uppercase text-sm px-7 py-3.5 hover:opacity-90 transition">
-          <span>Get Started</span>
-          <i data-lucide="arrow-right" class="w-4 h-4"></i>
-        </a>
-        <a href="vip.html" class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.03] text-white text-sm font-semibold px-6 py-3.5 hover:border-[#5ed29c] hover:text-[#5ed29c] transition">
-          VIP Free Access
-        </a>
-      </div>
+      <a href="vip.html" class="rounded-full bg-[#5ed29c] text-[#070b0a] font-bold text-xs uppercase tracking-wide py-2 px-3 flex items-center justify-center gap-1.5 hover:opacity-90 transition shrink-0">
+        <i data-lucide="crown" class="w-3.5 h-3.5"></i>
+        <span>VIP Free</span>
+      </a>
+    </aside>
+
+    <!-- Center Main Chart -->
+    <div id="chartWrap" class="relative flex-1 min-w-0 min-h-[380px] bg-[#131722]">
+      <div id="chart" class="w-full h-full"></div>
+      <canvas id="drawCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-10"></canvas>
+      <div id="toolHint" class="hidden absolute top-3 left-3 z-20 rounded-lg bg-[#070b0a]/85 border border-[#5ed29c]/40 px-3 py-1 text-[11px] text-[#5ed29c] font-medium"></div>
     </div>
-  </section>
 
-  <!-- 2. Live Trading Terminal Section -->
-  <section id="terminal" class="max-w-[1600px] mx-auto px-4 pb-10 pt-4">
-    <div class="rounded-2xl border border-white/10 bg-[#0b100f] overflow-hidden shadow-2xl">
-      <!-- Top Chart Toolbar -->
-      <div class="px-3 py-2.5 border-b border-white/10 bg-[#0f1614] flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap items-center gap-1.5">
-          <button class="tf-btn" data-tf="M1" onclick="load('M1')">M1</button>
-          <button class="tf-btn" data-tf="M3" onclick="load('M3')">M3</button>
-          <button class="tf-btn active" data-tf="M5" onclick="load('M5')">M5</button>
-          <button class="tf-btn" data-tf="M15" onclick="load('M15')">M15</button>
-          <button class="tf-btn" data-tf="M30" onclick="load('M30')">M30</button>
-          <button class="tf-btn" data-tf="H1" onclick="load('H1')">H1</button>
-          <button class="tf-btn" data-tf="D1" onclick="load('D1')">D1</button>
-          <button class="tf-btn ml-1" onclick="exportLabels()">Export my labels</button>
+    <!-- Right Side VIP Free Panel -->
+    <aside id="rightVipPanel" class="lg:w-64 shrink-0 border-t lg:border-t-0 lg:border-l border-white/10 bg-[#0a0f0e] p-3 flex flex-col justify-between gap-3 overflow-y-auto">
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-jakarta font-bold uppercase tracking-widest text-[#5ed29c]">VIP Free</span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-[#5ed29c]/15 text-[#5ed29c] font-semibold">FREE</span>
         </div>
 
-        <div class="flex items-center gap-2">
-          <span id="status" class="text-xs text-white/80 font-mono">connecting...</span>
-          <button id="viewModeBtn" onclick="toggleFullscreen()" class="tf-btn flex items-center gap-1.5" title="Toggle Medium / Full Screen">
-            <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
-            <span id="viewModeLabel">Full Screen</span>
+        <div class="rounded-xl border border-white/10 bg-white/[0.02] p-2.5">
+          <div class="flex items-center gap-2 text-xs font-bold text-white">
+            <i data-lucide="shield-check" class="w-4 h-4 text-[#5ed29c]"></i>
+            <span>Hedging Techniques</span>
+          </div>
+          <p class="text-[11px] text-white/60 mt-1 leading-relaxed">
+            Counter-hedge triggers at BC/SC climax zones.
+          </p>
+        </div>
+
+        <div class="rounded-xl border border-white/10 bg-white/[0.02] p-2.5">
+          <div class="flex items-center justify-between text-xs font-bold text-white">
+            <span class="flex items-center gap-1.5">
+              <i data-lucide="target" class="w-4 h-4 text-[#5ed29c]"></i>
+              <span>Auto Daily Target</span>
+            </span>
+            <span class="text-[#5ed29c]">+2.5%</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-white/10 mt-2 overflow-hidden">
+            <div class="h-full bg-[#5ed29c] w-3/4 rounded-full"></div>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-white/10 bg-white/[0.02] p-2.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-white">SL &amp; TP Targets</span>
+            <select id="tradeDir" onchange="updateTargets()" class="bg-[#141c1a] border border-white/15 rounded px-2 py-0.5 text-[11px] text-white">
+              <option value="BUY">BUY</option>
+              <option value="SELL">SELL</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-3 gap-1 text-center font-mono">
+            <div class="rounded-lg bg-[#070b0a] border border-sky-500/30 p-1.5">
+              <div class="text-[9px] text-sky-400">ENTRY</div>
+              <div id="valEntry" class="text-[11px] font-bold text-white">--</div>
+            </div>
+            <div class="rounded-lg bg-[#070b0a] border border-rose-500/30 p-1.5">
+              <div class="text-[9px] text-rose-400">SL</div>
+              <div id="valSl" class="text-[11px] font-bold text-rose-300">--</div>
+            </div>
+            <div class="rounded-lg bg-[#070b0a] border border-emerald-500/30 p-1.5">
+              <div class="text-[9px] text-[#5ed29c]">TP</div>
+              <div id="valTp" class="text-[11px] font-bold text-[#5ed29c]">--</div>
+            </div>
+          </div>
+          <button id="plotTargetBtn" onclick="toggleTargetLines()" class="w-full rounded-lg border border-[#5ed29c]/40 bg-[#5ed29c]/10 text-[#5ed29c] text-[11px] font-bold py-1.5 hover:bg-[#5ed29c]/20 transition">
+            Plot SL / TP on Chart
           </button>
         </div>
       </div>
 
-      <!-- OHLCV Crosshair Readout Bar -->
-      <div id="ohlcvBar" class="px-3 py-1.5 border-b border-white/5 bg-[#090d0c] text-[11px] font-mono text-white/75 flex flex-wrap items-center gap-4">
-        <span class="text-[#5ed29c] font-bold">XAUUSD • FBS</span>
-        <span id="chTime">Time: --</span>
-        <span id="chOpen">O: --</span>
-        <span id="chHigh">H: --</span>
-        <span id="chLow">L: --</span>
-        <span id="chClose">C: --</span>
-        <span id="chVol">Vol: --</span>
-      </div>
-
-      <!-- 3-Column Workspace: Left Tools Panel | Center Chart | Right VIP Panel -->
-      <div class="flex flex-col lg:flex-row">
-        <!-- Left Side Dark Panel -->
-        <aside class="lg:w-48 shrink-0 border-b lg:border-b-0 lg:border-r border-white/10 bg-[#0a0f0e] p-3 flex flex-col justify-between gap-4">
-          <div class="space-y-2">
-            <div class="text-[10px] font-jakarta font-bold uppercase tracking-widest text-white/45 px-1">Chart Tools</div>
-            <button id="toolCursor" class="tool-btn active" onclick="setTool('cursor')">
-              <i data-lucide="crosshair" class="w-4 h-4"></i>
-              <span>Cursor (OHLCV)</span>
-            </button>
-            <button id="toolTrend" class="tool-btn" onclick="setTool('trend')">
-              <i data-lucide="trending-up" class="w-4 h-4"></i>
-              <span>Trend Line</span>
-            </button>
-            <button id="toolHline" class="tool-btn" onclick="setTool('hline')">
-              <i data-lucide="minus" class="w-4 h-4"></i>
-              <span>H-Line (S/R)</span>
-            </button>
-            <button class="tool-btn" onclick="clearDrawings()">
-              <i data-lucide="trash-2" class="w-4 h-4"></i>
-              <span>Clear Lines</span>
-            </button>
-
-            <div class="pt-3 border-t border-white/10 space-y-2">
-              <div class="text-[10px] font-jakarta font-bold uppercase tracking-widest text-white/45 px-1">View Size</div>
-              <button id="btnMedium" class="tool-btn active" onclick="setFullscreen(false)">
-                <i data-lucide="columns-3" class="w-4 h-4"></i>
-                <span>Medium View</span>
-              </button>
-              <button id="btnFull" class="tool-btn" onclick="setFullscreen(true)">
-                <i data-lucide="maximize" class="w-4 h-4"></i>
-                <span>Full Screen</span>
-              </button>
-            </div>
-          </div>
-
-          <a href="vip.html" class="w-full rounded-full bg-[#5ed29c] text-[#070b0a] font-bold text-xs uppercase tracking-wide py-2.5 px-3 flex items-center justify-center gap-1.5 hover:opacity-90 transition">
-            <i data-lucide="crown" class="w-3.5 h-3.5"></i>
-            <span>VIP Page</span>
-          </a>
-        </aside>
-
-        <!-- Center Main Chart + Drawing Canvas Overlay -->
-        <div id="chartWrap" class="relative flex-1 min-w-0 h-[560px] bg-[#131722]">
-          <div id="chart" class="w-full h-full"></div>
-          <canvas id="drawCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-10"></canvas>
-          <div id="toolHint" class="hidden absolute top-3 left-3 z-20 rounded-lg bg-[#070b0a]/85 border border-[#5ed29c]/40 px-3 py-1 text-[11px] text-[#5ed29c] font-medium"></div>
-        </div>
-
-        <!-- Right Side VIP Panel -->
-        <aside id="rightVipPanel" class="lg:w-72 shrink-0 border-t lg:border-t-0 lg:border-l border-white/10 bg-[#0a0f0e] p-4 flex flex-col justify-between gap-4">
-          <div class="space-y-4">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-jakarta font-bold uppercase tracking-widest text-[#5ed29c]">VIP Free Desk</span>
-              <span class="text-[10px] px-2 py-0.5 rounded-full bg-[#5ed29c]/15 text-[#5ed29c] font-semibold">FREE</span>
-            </div>
-
-            <!-- Hedging Technique -->
-            <div class="rounded-xl border border-white/10 bg-white/[0.02] p-3">
-              <div class="flex items-center gap-2 text-xs font-bold text-white">
-                <i data-lucide="shield-check" class="w-4 h-4 text-[#5ed29c]"></i>
-                <span>Hedging Techniques</span>
-              </div>
-              <p class="text-[11px] text-white/60 mt-1 leading-relaxed">
-                Counter-hedge triggers at Buying/Selling Climax zones to lock drawdown during gold spikes.
-              </p>
-            </div>
-
-            <!-- Auto Daily Target -->
-            <div class="rounded-xl border border-white/10 bg-white/[0.02] p-3">
-              <div class="flex items-center justify-between text-xs font-bold text-white">
-                <span class="flex items-center gap-2">
-                  <i data-lucide="target" class="w-4 h-4 text-[#5ed29c]"></i>
-                  <span>Auto Daily Target</span>
-                </span>
-                <span class="text-[#5ed29c]">+2.5%</span>
-              </div>
-              <div class="w-full h-1.5 rounded-full bg-white/10 mt-2 overflow-hidden">
-                <div class="h-full bg-[#5ed29c] w-3/4 rounded-full"></div>
-              </div>
-              <p class="text-[11px] text-white/55 mt-1.5">Auto-calculated from live FBS ATR volatility.</p>
-            </div>
-
-            <!-- TradingView-Style SL / TP Target Card -->
-            <div class="rounded-xl border border-white/10 bg-white/[0.02] p-3 space-y-2.5">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-white">Live SL &amp; TP Targets</span>
-                <select id="tradeDir" onchange="updateTargets()" class="bg-[#141c1a] border border-white/15 rounded px-2 py-0.5 text-[11px] text-white">
-                  <option value="BUY">BUY</option>
-                  <option value="SELL">SELL</option>
-                </select>
-              </div>
-              <div class="grid grid-cols-3 gap-1.5 text-center font-mono">
-                <div class="rounded-lg bg-[#070b0a] border border-sky-500/30 p-1.5">
-                  <div class="text-[9px] text-sky-400">ENTRY</div>
-                  <div id="valEntry" class="text-[11px] font-bold text-white">--</div>
-                </div>
-                <div class="rounded-lg bg-[#070b0a] border border-rose-500/30 p-1.5">
-                  <div class="text-[9px] text-rose-400">SL (1×)</div>
-                  <div id="valSl" class="text-[11px] font-bold text-rose-300">--</div>
-                </div>
-                <div class="rounded-lg bg-[#070b0a] border border-emerald-500/30 p-1.5">
-                  <div class="text-[9px] text-[#5ed29c]">TP (2.5×)</div>
-                  <div id="valTp" class="text-[11px] font-bold text-[#5ed29c]">--</div>
-                </div>
-              </div>
-              <button id="plotTargetBtn" onclick="toggleTargetLines()" class="w-full rounded-lg border border-[#5ed29c]/40 bg-[#5ed29c]/10 text-[#5ed29c] text-[11px] font-bold py-1.5 hover:bg-[#5ed29c]/20 transition">
-                Plot SL / TP on Chart
-              </button>
-            </div>
-          </div>
-
-          <a href="vip.html" class="w-full rounded-full bg-white/10 hover:bg-[#5ed29c] hover:text-[#070b0a] text-white text-xs font-bold uppercase tracking-wide py-2.5 px-4 flex items-center justify-center gap-2 transition">
-            <span>Open Full VIP Page</span>
-            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-          </a>
-        </aside>
-      </div>
-    </div>
-  </section>
+      <a href="vip.html" class="w-full rounded-full bg-white/10 hover:bg-[#5ed29c] hover:text-[#070b0a] text-white text-xs font-bold uppercase tracking-wide py-2 px-3 flex items-center justify-center gap-1.5 transition">
+        <span>Open VIP Page</span>
+        <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+      </a>
+    </aside>
+  </main>
 
 <script>
 lucide.createIcons();
 
-// Mobile menu
-const mobileMenu = document.getElementById('mobileMenu');
-function toggleMobileMenu(show) {
-  mobileMenu.classList.toggle('hidden', !show);
-  mobileMenu.classList.toggle('flex', show);
-}
-document.getElementById('menuOpenBtn').onclick = () => toggleMobileMenu(true);
-document.getElementById('menuCloseBtn').onclick = () => toggleMobileMenu(false);
-
-// Chart setup
 const chartEl = document.getElementById('chart');
 const chart = LightweightCharts.createChart(chartEl, {
   layout: { background: { color: '#131722' }, textColor: '#ddd' },
@@ -411,7 +264,6 @@ function fmtTime(sec) {
   return new Date(sec * 1000).toISOString().slice(0, 16).replace('T', ' ');
 }
 
-// Crosshair OHLCV readout in any direction
 chart.subscribeCrosshairMove(p => {
   if (!p || !p.time) return;
   const bar = p.seriesData.get(candles);
@@ -435,10 +287,9 @@ function drawMarkers() {
   candles.setMarkers(mine.concat([...aiMap.values()]).sort((a, b) => a.time - b.time));
 }
 
-// Drawing Tools (Cursor, Trend Line, H-Line)
 let activeTool = 'cursor';
 let trendStart = null;
-const drawings = []; // { type: 'trend', t1, p1, t2, p2 } | { type: 'hline', p }
+const drawings = [];
 const drawCanvas = document.getElementById('drawCanvas');
 const ctx = drawCanvas.getContext('2d');
 const toolHint = document.getElementById('toolHint');
@@ -535,7 +386,6 @@ chart.subscribeClick(p => {
   drawMarkers();
 });
 
-// Fullscreen / Medium View Toggle
 const terminalEl = document.getElementById('terminal');
 function setFullscreen(on) {
   terminalEl.classList.toggle('is-fullscreen', on);
@@ -551,7 +401,6 @@ function toggleFullscreen() {
   setFullscreen(!terminalEl.classList.contains('is-fullscreen'));
 }
 
-// TradingView-Style SL / TP Targets
 let showTargets = false;
 let targetLines = [];
 function calcAtr(list) {
@@ -663,7 +512,6 @@ async function load(tf) {
   refreshLiveSignals(tf);
 }
 
-// LIVE: every second update the newest candles
 setInterval(async () => {
   const tf = currentTf;
   let d;
