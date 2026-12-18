@@ -59,7 +59,6 @@
       color: #5ed29c;
     }
 
-    #terminal.is-fullscreen #rightVipPanel { display: none; }
     #terminal.is-fullscreen #leftToolsPanel { display: none; }
   </style>
 </head>
@@ -146,11 +145,6 @@
           <span>Full Screen</span>
         </button>
       </div>
-
-      <a href="vip.html" class="rounded-full bg-[#5ed29c] text-[#070b0a] font-bold text-xs uppercase tracking-wide py-2 px-3 flex items-center justify-center gap-1.5 hover:opacity-90 transition shrink-0">
-        <i data-lucide="crown" class="w-3.5 h-3.5"></i>
-        <span>VIP Free</span>
-      </a>
     </aside>
 
     <!-- Center Main Chart -->
@@ -159,71 +153,6 @@
       <canvas id="drawCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-10"></canvas>
       <div id="toolHint" class="hidden absolute top-3 left-3 z-20 rounded-lg bg-[#070b0a]/85 border border-[#5ed29c]/40 px-3 py-1 text-[11px] text-[#5ed29c] font-medium"></div>
     </div>
-
-    <!-- Right Side VIP Free Panel -->
-    <aside id="rightVipPanel" class="lg:w-64 shrink-0 border-t lg:border-t-0 lg:border-l border-white/10 bg-[#0a0f0e] p-3 flex flex-col justify-between gap-3 overflow-y-auto">
-      <div class="space-y-3">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-jakarta font-bold uppercase tracking-widest text-[#5ed29c]">VIP Free</span>
-          <span class="text-[10px] px-2 py-0.5 rounded-full bg-[#5ed29c]/15 text-[#5ed29c] font-semibold">FREE</span>
-        </div>
-
-        <div class="rounded-xl border border-white/10 bg-white/[0.02] p-2.5">
-          <div class="flex items-center gap-2 text-xs font-bold text-white">
-            <i data-lucide="shield-check" class="w-4 h-4 text-[#5ed29c]"></i>
-            <span>Hedging Techniques</span>
-          </div>
-          <p class="text-[11px] text-white/60 mt-1 leading-relaxed">
-            Counter-hedge triggers at BC/SC climax zones.
-          </p>
-        </div>
-
-        <div class="rounded-xl border border-white/10 bg-white/[0.02] p-2.5">
-          <div class="flex items-center justify-between text-xs font-bold text-white">
-            <span class="flex items-center gap-1.5">
-              <i data-lucide="target" class="w-4 h-4 text-[#5ed29c]"></i>
-              <span>Auto Daily Target</span>
-            </span>
-            <span class="text-[#5ed29c]">+2.5%</span>
-          </div>
-          <div class="w-full h-1.5 rounded-full bg-white/10 mt-2 overflow-hidden">
-            <div class="h-full bg-[#5ed29c] w-3/4 rounded-full"></div>
-          </div>
-        </div>
-
-        <div class="rounded-xl border border-white/10 bg-white/[0.02] p-2.5 space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-white">SL &amp; TP Targets</span>
-            <select id="tradeDir" onchange="updateTargets()" class="bg-[#141c1a] border border-white/15 rounded px-2 py-0.5 text-[11px] text-white">
-              <option value="BUY">BUY</option>
-              <option value="SELL">SELL</option>
-            </select>
-          </div>
-          <div class="grid grid-cols-3 gap-1 text-center font-mono">
-            <div class="rounded-lg bg-[#070b0a] border border-sky-500/30 p-1.5">
-              <div class="text-[9px] text-sky-400">ENTRY</div>
-              <div id="valEntry" class="text-[11px] font-bold text-white">--</div>
-            </div>
-            <div class="rounded-lg bg-[#070b0a] border border-rose-500/30 p-1.5">
-              <div class="text-[9px] text-rose-400">SL</div>
-              <div id="valSl" class="text-[11px] font-bold text-rose-300">--</div>
-            </div>
-            <div class="rounded-lg bg-[#070b0a] border border-emerald-500/30 p-1.5">
-              <div class="text-[9px] text-[#5ed29c]">TP</div>
-              <div id="valTp" class="text-[11px] font-bold text-[#5ed29c]">--</div>
-            </div>
-          </div>
-          <button id="plotTargetBtn" onclick="toggleTargetLines()" class="w-full rounded-lg border border-[#5ed29c]/40 bg-[#5ed29c]/10 text-[#5ed29c] text-[11px] font-bold py-1.5 hover:bg-[#5ed29c]/20 transition">
-            Plot SL / TP on Chart
-          </button>
-        </div>
-      </div>
-
-      <a href="vip.html" class="w-full rounded-full bg-white/10 hover:bg-[#5ed29c] hover:text-[#070b0a] text-white text-xs font-bold uppercase tracking-wide py-2 px-3 flex items-center justify-center gap-1.5 transition">
-        <span>Open VIP Page</span>
-        <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-      </a>
-    </aside>
   </main>
 
 <script>
@@ -470,42 +399,7 @@ function toggleFullscreen() {
   setFullscreen(!terminalEl.classList.contains('is-fullscreen'));
 }
 
-let showTargets = false;
-let targetLines = [];
-function calcAtr(list) {
-  if (list.length < 15) return 5.0;
-  let sum = 0;
-  for (let i = list.length - 14; i < list.length; i++) {
-    sum += (list[i].high - list[i].low);
-  }
-  return Math.max(0.5, sum / 14);
-}
-function updateTargets() {
-  if (!candleList.length) return;
-  const last = candleList[candleList.length - 1];
-  const atr = calcAtr(candleList);
-  const dir = document.getElementById('tradeDir').value;
-  const entry = last.close;
-  const sl = dir === 'BUY' ? entry - atr : entry + atr;
-  const tp = dir === 'BUY' ? entry + 2.5 * atr : entry - 2.5 * atr;
-
-  document.getElementById('valEntry').textContent = entry.toFixed(2);
-  document.getElementById('valSl').textContent = sl.toFixed(2);
-  document.getElementById('valTp').textContent = tp.toFixed(2);
-
-  targetLines.forEach(l => candles.removePriceLine(l));
-  targetLines = [];
-  if (showTargets) {
-    targetLines.push(candles.createPriceLine({ price: entry, color: '#38bdf8', lineWidth: 1, lineStyle: 2, title: 'ENTRY' }));
-    targetLines.push(candles.createPriceLine({ price: sl, color: '#f43f5e', lineWidth: 2, lineStyle: 0, title: 'SL' }));
-    targetLines.push(candles.createPriceLine({ price: tp, color: '#5ed29c', lineWidth: 2, lineStyle: 0, title: 'TP' }));
-  }
-}
-function toggleTargetLines() {
-  showTargets = !showTargets;
-  document.getElementById('plotTargetBtn').textContent = showTargets ? 'Hide SL / TP Lines' : 'Plot SL / TP on Chart';
-  updateTargets();
-}
+// Target lines removed with right panel
 
 function exportLabels() {
   const rows = ['tf,time'];
@@ -576,7 +470,6 @@ async function load(tf) {
   labels = new Set(JSON.parse(localStorage.getItem('labels_' + tf) || '[]'));
   drawMarkers();
   chart.timeScale().fitContent();
-  updateTargets();
   resizeCanvas();
   refreshLiveSignals(tf);
 }
@@ -609,7 +502,6 @@ setInterval(async () => {
   const last = d[d.length - 1];
   statusEl.textContent = 'LIVE  ' + tf + '  close ' + last.close.toFixed(2) + '  vol ' + last.volume +
     '  candle ' + fmtTime(last.time) + aiInfo;
-  updateTargets();
 }, 1000);
 
 setInterval(() => refreshLiveSignals(currentTf), 5000);
