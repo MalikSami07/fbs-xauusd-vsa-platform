@@ -54,9 +54,10 @@ if (urlApi !== null) {
   if (urlApi) localStorage.setItem('vsa_api_base', urlApi.replace(/\/+$/, ''));
   else localStorage.removeItem('vsa_api_base');
 }
+const DEFAULT_TUNNEL = 'https://uindicari.serveousercontent.com';
 const API_BASE = location.hostname === 'localhost' || location.hostname === '127.0.0.1'
   ? ''
-  : (localStorage.getItem('vsa_api_base') || '');
+  : (localStorage.getItem('vsa_api_base') || DEFAULT_TUNNEL);
 
 function drawMarkers() {
   const mine = [...labels].map(t => ({
