@@ -32,15 +32,17 @@
       opacity: 1;
       transform: scale(1.08);
     }
-    @keyframes quickBlink {
-      0%   { opacity: 1; }
-      25%  { opacity: 0.12; }
-      50%  { opacity: 0.85; }
-      75%  { opacity: 0.05; }
-      100% { opacity: 1; }
+    .type-cursor {
+      display: inline-block;
+      width: 3px;
+      height: 0.85em;
+      background: #5ed29c;
+      margin-left: 4px;
+      vertical-align: baseline;
+      animation: caretPulse 0.9s steps(1) infinite;
     }
-    .headline-blink {
-      animation: quickBlink 0.36s ease-in-out;
+    @keyframes caretPulse {
+      50% { opacity: 0; }
     }
   </style>
 </head>
@@ -100,7 +102,7 @@
       <ellipse cx="450" cy="120" rx="340" ry="70" fill="url(#heroGrad)" filter="url(#heroGlow)" />
     </svg>
 
-    <div class="relative z-10 max-w-7xl mx-auto px-6 w-full grid lg:grid-cols-12 gap-10 items-center">
+    <div class="relative z-10 max-w-[1440px] mx-auto px-4 lg:px-8 w-full grid lg:grid-cols-12 gap-10 lg:gap-16 items-center">
       <!-- LEFT: 3-Second Rotating Photo Card -->
       <div class="lg:col-span-4">
         <div class="relative h-[430px] md:h-[490px] w-full overflow-hidden rounded-2xl border border-white/15 bg-[#0c1211] shadow-2xl">
@@ -131,7 +133,7 @@
             <span class="w-2 h-2 rounded-full bg-[#5ed29c] animate-pulse"></span>
             <span id="heroSessionBadge">Current Session: Checking...</span>
           </span>
-          <h1 id="heroHeadline" class="font-extrabold tracking-tight text-4xl md:text-6xl leading-[1.04] min-h-[1.2em]">
+          <h1 id="heroHeadline" class="font-extrabold tracking-tight text-4xl md:text-6xl leading-[1.04] min-h-[2.1em]">
             Where gold shows its hand<span class="text-[#5ed29c]">.</span>
           </h1>
           <p class="text-base md:text-lg text-white/80 max-w-2xl mt-4 leading-relaxed">
@@ -346,7 +348,7 @@
     updateSessions();
     setInterval(updateSessions, 1000);
 
-    // Rotating headline quotes every 4.5 seconds with crisp blink effect
+    // Typewriter quote rotator every 8.5 seconds (no harsh blink)
     const QUOTES = [
       'Where gold shows its hand',
       'Practice makes a trader perfect',
@@ -356,13 +358,27 @@
     ];
     let qIdx = 0;
     const h1El = document.getElementById('heroHeadline');
+    let typeTimer = null;
+
+    function typeQuote(text) {
+      if (typeTimer) clearInterval(typeTimer);
+      let i = 0;
+      h1El.innerHTML = '<span class="type-cursor"></span>';
+      typeTimer = setInterval(() => {
+        i++;
+        if (i <= text.length) {
+          h1El.innerHTML = text.slice(0, i) + '<span class="type-cursor"></span>';
+        } else {
+          clearInterval(typeTimer);
+          h1El.innerHTML = text + '<span class="text-[#5ed29c]">.</span>';
+        }
+      }, 38);
+    }
+
     setInterval(() => {
       qIdx = (qIdx + 1) % QUOTES.length;
-      h1El.classList.remove('headline-blink');
-      void h1El.offsetWidth;
-      h1El.innerHTML = QUOTES[qIdx] + '<span class="text-[#5ed29c]">.</span>';
-      h1El.classList.add('headline-blink');
-    }, 4500);
+      typeQuote(QUOTES[qIdx]);
+    }, 8500);
   </script>
 </body>
 </html>
