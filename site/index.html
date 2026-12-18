@@ -119,9 +119,17 @@
           <i data-lucide="trending-up" class="w-4 h-4"></i>
           <span>Trend Line</span>
         </button>
-        <button id="toolHline" class="tool-btn" onclick="setTool('hline')">
-          <i data-lucide="minus" class="w-4 h-4"></i>
-          <span>H-Line</span>
+        <button id="toolFib" class="tool-btn" onclick="setTool('fib')">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+          <span>Fib Retrace</span>
+        </button>
+        <button id="toolRect" class="tool-btn" onclick="setTool('rect')">
+          <i data-lucide="square" class="w-4 h-4"></i>
+          <span>Square</span>
+        </button>
+        <button class="tool-btn" onclick="undoDrawing()">
+          <i data-lucide="undo-2" class="w-4 h-4"></i>
+          <span>Undo</span>
         </button>
         <button class="tool-btn" onclick="clearDrawings()">
           <i data-lucide="trash-2" class="w-4 h-4"></i>
@@ -288,8 +296,9 @@ function drawMarkers() {
 }
 
 let activeTool = 'cursor';
-let trendStart = null;
-const drawings = [];
+let drawStart = null;
+let hoverPt = null;
+const drawings = []; // { type: 'trend'|'fib'|'rect', t1, p1, t2, p2 }
 const drawCanvas = document.getElementById('drawCanvas');
 const ctx = drawCanvas.getContext('2d');
 const toolHint = document.getElementById('toolHint');
@@ -302,78 +311,138 @@ function resizeCanvas() {
 
 function setTool(tool) {
   activeTool = tool;
-  trendStart = null;
-  ['toolCursor', 'toolTrend', 'toolHline'].forEach(id => document.getElementById(id).classList.remove('active'));
+  drawStart = null;
+  hoverPt = null;
+  ['toolCursor', 'toolTrend', 'toolFib', 'toolRect'].forEach(id => document.getElementById(id).classList.remove('active'));
   if (tool === 'cursor') {
     document.getElementById('toolCursor').classList.add('active');
     drawCanvas.style.pointerEvents = 'none';
     toolHint.classList.add('hidden');
-  } else if (tool === 'trend') {
-    document.getElementById('toolTrend').classList.add('active');
+  } else {
+    const map = { trend: ['toolTrend', 'Trend Line: click start & end point'], fib: ['toolFib', 'Fib Retracement: click swing start & end'], rect: ['toolRect', 'Square / Zone: click two opposite corners'] };
+    document.getElementById(map[tool][0]).classList.add('active');
     drawCanvas.style.pointerEvents = 'auto';
-    toolHint.textContent = 'Trend Line: click start point, then end point';
-    toolHint.classList.remove('hidden');
-  } else if (tool === 'hline') {
-    document.getElementById('toolHline').classList.add('active');
-    drawCanvas.style.pointerEvents = 'auto';
-    toolHint.textContent = 'H-Line: click price level to mark S/R';
+    toolHint.textContent = map[tool][1];
     toolHint.classList.remove('hidden');
   }
+  renderDrawings();
+}
+
+function undoDrawing() {
+  drawings.pop();
+  drawStart = null;
+  renderDrawings();
 }
 
 function clearDrawings() {
   drawings.length = 0;
-  trendStart = null;
+  drawStart = null;
   renderDrawings();
+}
+
+function drawShape(d, isPreview) {
+  const ts = chart.timeScale();
+  const x1 = ts.timeToCoordinate(d.t1), y1 = candles.priceToCoordinate(d.p1);
+  const x2 = ts.timeToCoordinate(d.t2), y2 = candles.priceToCoordinate(d.p2);
+  if (x1 === null || y1 === null || x2 === null || y2 === null) return;
+
+  ctx.save();
+  if (isPreview) ctx.globalAlpha = 0.75;
+
+  if (d.type === 'trend') {
+    ctx.strokeStyle = '#5ed29c';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    [[x1, y1], [x2, y2]].forEach(([px, py]) => {
+      ctx.fillStyle = '#070b0a';
+      ctx.beginPath();
+      ctx.arc(px, py, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    });
+  } else if (d.type === 'rect') {
+    const rx = Math.min(x1, x2), ry = Math.min(y1, y2);
+    const rw = Math.abs(x2 - x1), rh = Math.abs(y2 - y1);
+    ctx.fillStyle = 'rgba(94, 210, 156, 0.14)';
+    ctx.strokeStyle = '#5ed29c';
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(rx, ry, rw, rh);
+    ctx.strokeRect(rx, ry, rw, rh);
+  } else if (d.type === 'fib') {
+    const levels = [
+      { r: 0, c: '#94a3b8' },
+      { r: 0.236, c: '#64748b' },
+      { r: 0.382, c: '#38bdf8' },
+      { r: 0.5, c: '#fbbf24' },
+      { r: 0.618, c: '#5ed29c' },
+      { r: 0.786, c: '#a78bfa' },
+      { r: 1, c: '#94a3b8' },
+    ];
+    const lx = Math.min(x1, x2), rx = Math.max(x1, x2);
+    const y50 = candles.priceToCoordinate(d.p1 + (d.p2 - d.p1) * 0.5);
+    const y618 = candles.priceToCoordinate(d.p1 + (d.p2 - d.p1) * 0.618);
+    if (y50 !== null && y618 !== null) {
+      ctx.fillStyle = 'rgba(94, 210, 156, 0.12)';
+      ctx.fillRect(lx, Math.min(y50, y618), Math.max(40, rx - lx), Math.abs(y618 - y50));
+    }
+    ctx.font = '11px monospace';
+    levels.forEach(lv => {
+      const price = d.p1 + (d.p2 - d.p1) * lv.r;
+      const y = candles.priceToCoordinate(price);
+      if (y === null) return;
+      ctx.strokeStyle = lv.c;
+      ctx.lineWidth = (lv.r === 0.5 || lv.r === 0.618) ? 1.6 : 1;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(lx, y);
+      ctx.lineTo(Math.max(lx + 60, rx), y);
+      ctx.stroke();
+      ctx.fillStyle = lv.c;
+      ctx.fillText(lv.r + ' (' + price.toFixed(2) + ')', lx + 4, y - 3);
+    });
+  }
+  ctx.restore();
 }
 
 function renderDrawings() {
   ctx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
-  const ts = chart.timeScale();
-  drawings.forEach(d => {
-    ctx.strokeStyle = d.type === 'trend' ? '#5ed29c' : '#fbbf24';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    if (d.type === 'hline') {
-      const y = candles.priceToCoordinate(d.p);
-      if (y === null) return;
-      ctx.setLineDash([6, 4]);
-      ctx.moveTo(0, y);
-      ctx.lineTo(drawCanvas.width, y);
-    } else {
-      const x1 = ts.timeToCoordinate(d.t1), y1 = candles.priceToCoordinate(d.p1);
-      const x2 = ts.timeToCoordinate(d.t2), y2 = candles.priceToCoordinate(d.p2);
-      if (x1 === null || y1 === null || x2 === null || y2 === null) return;
-      ctx.setLineDash([]);
-      ctx.moveTo(x1, y1);
-      ctx.lineTo(x2, y2);
-    }
-    ctx.stroke();
-  });
+  drawings.forEach(d => drawShape(d, false));
+  if (drawStart && hoverPt && activeTool !== 'cursor') {
+    drawShape({ type: activeTool, t1: drawStart.t, p1: drawStart.p, t2: hoverPt.t, p2: hoverPt.p }, true);
+  }
 }
 
-drawCanvas.addEventListener('click', e => {
+drawCanvas.addEventListener('mousemove', e => {
+  if (!drawStart || activeTool === 'cursor') return;
   const rect = drawCanvas.getBoundingClientRect();
-  const x = e.clientX - rect.left;
-  const y = e.clientY - rect.top;
-  const price = candles.coordinateToPrice(y);
-  const time = chart.timeScale().coordinateToTime(x);
-  if (price === null) return;
+  const price = candles.coordinateToPrice(e.clientY - rect.top);
+  const time = chart.timeScale().coordinateToTime(e.clientX - rect.left);
+  if (price !== null && time !== null) {
+    hoverPt = { t: time, p: price };
+    renderDrawings();
+  }
+});
 
-  if (activeTool === 'hline') {
-    drawings.push({ type: 'hline', p: price });
+drawCanvas.addEventListener('click', e => {
+  if (activeTool === 'cursor') return;
+  const rect = drawCanvas.getBoundingClientRect();
+  const price = candles.coordinateToPrice(e.clientY - rect.top);
+  const time = chart.timeScale().coordinateToTime(e.clientX - rect.left);
+  if (price === null || time === null) return;
+
+  if (!drawStart) {
+    drawStart = { t: time, p: price };
+    hoverPt = { t: time, p: price };
+    toolHint.textContent = 'Click second point to finish';
+  } else {
+    drawings.push({ type: activeTool, t1: drawStart.t, p1: drawStart.p, t2: time, p2: price });
+    drawStart = null;
+    hoverPt = null;
     renderDrawings();
     setTool('cursor');
-  } else if (activeTool === 'trend' && time !== null) {
-    if (!trendStart) {
-      trendStart = { t: time, p: price };
-      toolHint.textContent = 'Trend Line: now click end point';
-    } else {
-      drawings.push({ type: 'trend', t1: trendStart.t, p1: trendStart.p, t2: time, p2: price });
-      trendStart = null;
-      renderDrawings();
-      setTool('cursor');
-    }
   }
 });
 
