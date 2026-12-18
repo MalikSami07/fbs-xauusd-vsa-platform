@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XAUUSD FBS Live — Chart</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      background-color: #070b0a;
+      color: #ffffff;
+      font-family: 'Inter', sans-serif;
+    }
+    .font-jakarta { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+    .tf-btn {
+      background: #141c1a;
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tf-btn:hover, .tf-btn.active {
+      background: #5ed29c;
+      color: #070b0a;
+      border-color: #5ed29c;
+    }
+
+    .tool-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tool-btn:hover { border-color: rgba(94, 210, 156, 0.5); color: #fff; }
+    .tool-btn.active {
+      background: rgba(94, 210, 156, 0.16);
+      border-color: #5ed29c;
+      color: #5ed29c;
+    }
+
+    #terminal.is-fullscreen #leftToolsPanel { display: none; }
+  </style>
+</head>
+<body class="bg-[#070b0a] text-white antialiased flex flex-col h-screen overflow-hidden">
+
+  <!-- Top Chart Bar -->
+  <header class="shrink-0 px-3 py-2 border-b border-white/10 bg-[#0b100f] flex flex-wrap items-center justify-between gap-2">
+    <div class="flex flex-wrap items-center gap-1.5">
+      <a href="index.html" class="flex items-center gap-2 font-extrabold text-sm tracking-tight mr-2 text-white hover:text-[#5ed29c] transition">
+        <span class="w-2 h-2 rounded-full bg-[#5ed29c]"></span>
+        <span>XAUUSD<span class="text-[#5ed29c]">.</span>VSA</span>
+      </a>
+      <button class="tf-btn" data-tf="M1" onclick="load('M1')">M1</button>
+      <button class="tf-btn" data-tf="M3" onclick="load('M3')">M3</button>
+      <button class="tf-btn active" data-tf="M5" onclick="load('M5')">M5</button>
+      <button class="tf-btn" data-tf="M15" onclick="load('M15')">M15</button>
+      <button class="tf-btn" data-tf="M30" onclick="load('M30')">M30</button>
+      <button class="tf-btn" data-tf="H1" onclick="load('H1')">H1</button>
+      <button class="tf-btn" data-tf="D1" onclick="load('D1')">D1</button>
+      <button class="tf-btn ml-1" onclick="exportLabels()">Export my labels</button>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <span id="status" class="text-xs text-white/80 font-mono">connecting...</span>
+      <button onclick="toggleFullscreen()" class="tf-btn flex items-center gap-1.5">
+        <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+        <span id="viewModeLabel">Full Screen</span>
+      </button>
+      <a href="vip.html" class="rounded-full bg-[#5ed29c] text-[#070b0a] px-4 py-1 text-xs font-bold uppercase tracking-wide hover:opacity-90 transition">
+        VIP
+      </a>
+    </div>
+  </header>
+
+  <!-- OHLCV Crosshair Readout Bar -->
+  <div id="ohlcvBar" class="shrink-0 px-3 py-1 border-b border-white/5 bg-[#090d0c] text-[11px] font-mono text-white/75 flex flex-wrap items-center gap-4">
+    <span class="text-[#5ed29c] font-bold">XAUUSD • FBS</span>
+    <span id="chTime">Time: --</span>
+    <span id="chOpen">O: --</span>
+    <span id="chHigh">H: --</span>
+    <span id="chLow">L: --</span>
+    <span id="chClose">C: --</span>
+    <span id="chVol">Vol: --</span>
+  </div>
+
+  <!-- Left Tools Panel + Main Chart -->
+  <main id="terminal" class="flex-1 min-h-0 flex flex-col lg:flex-row">
+    <aside id="leftToolsPanel" class="lg:w-44 shrink-0 border-b lg:border-b-0 lg:border-r border-white/10 bg-[#0a0f0e] p-2.5 flex lg:flex-col gap-1.5 flex-wrap overflow-y-auto">
+      <div class="hidden lg:block text-[10px] font-jakarta font-bold uppercase tracking-widest text-white/45 px-1">Tools</div>
+      <button id="toolCursor" class="tool-btn active" onclick="setTool('cursor')">
+        <i data-lucide="crosshair" class="w-4 h-4"></i>
+        <span>Cursor</span>
+      </button>
+      <button id="toolTrend" class="tool-btn" onclick="setTool('trend')">
+        <i data-lucide="trending-up" class="w-4 h-4"></i>
+        <span>Trend Line</span>
+      </button>
+      <button id="toolFib" class="tool-btn" onclick="setTool('fib')">
+        <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+        <span>Fib Retrace</span>
+      </button>
+      <button id="toolRect" class="tool-btn" onclick="setTool('rect')">
+        <i data-lucide="square" class="w-4 h-4"></i>
+        <span>Square</span>
+      </button>
+      <button class="tool-btn" onclick="undoDrawing()">
+        <i data-lucide="undo-2" class="w-4 h-4"></i>
+        <span>Undo</span>
+      </button>
+      <button class="tool-btn" onclick="clearDrawings()">
+        <i data-lucide="trash-2" class="w-4 h-4"></i>
+        <span>Clear</span>
+      </button>
+
+      <div class="hidden lg:block pt-2 mt-1 border-t border-white/10 text-[10px] font-jakarta font-bold uppercase tracking-widest text-white/45 px-1">View</div>
+      <button id="btnMedium" class="tool-btn active" onclick="setFullscreen(false)">
+        <i data-lucide="columns-3" class="w-4 h-4"></i>
+        <span>Medium</span>
+      </button>
+      <button id="btnFull" class="tool-btn" onclick="setFullscreen(true)">
+        <i data-lucide="maximize" class="w-4 h-4"></i>
+        <span>Full Screen</span>
+      </button>
+    </aside>
+
+    <div id="chartWrap" class="relative flex-1 min-w-0 min-h-[380px] bg-[#131722]">
+      <div id="chart" class="w-full h-full"></div>
+      <canvas id="drawCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-10"></canvas>
+      <div id="toolHint" class="hidden absolute top-3 left-3 z-20 rounded-lg bg-[#070b0a]/85 border border-[#5ed29c]/40 px-3 py-1 text-[11px] text-[#5ed29c] font-medium"></div>
+    </div>
+  </main>
+
+<script>
+lucide.createIcons();
+
+const chartEl = document.getElementById('chart');
+const chart = LightweightCharts.createChart(chartEl, {
+  layout: { background: { color: '#131722' }, textColor: '#ddd' },
+  grid: { vertLines: { color: '#1e222d' }, horzLines: { color: '#1e222d' } },
+  crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
+  timeScale: { timeVisible: true, secondsVisible: false },
+});
+const UP = '#26a69a', DOWN = '#ff4500';
+const candles = chart.addCandlestickSeries({
+  upColor: UP, downColor: DOWN, borderVisible: false, wickUpColor: UP, wickDownColor: DOWN,
+});
+const volume = chart.addHistogramSeries({ priceFormat: { type: 'volume' }, priceScaleId: 'vol' });
+chart.priceScale('vol').applyOptions({ scaleMargins: { top: 0.8, bottom: 0 } });
+
+new ResizeObserver(() => {
+  chart.applyOptions({ width: chartEl.clientWidth, height: chartEl.clientHeight });
+  resizeCanvas();
+}).observe(chartEl);
+
+let currentTf = 'M5';
+let lastTime = Infinity;
+let labels = new Set();
+let modelMarkers = [];
+let liveMarkers = [];
+let aiInfo = '';
+let isOffline = false;
+const volMap = new Map();
+
+const statusEl = document.getElementById('status');
+const volColor = c => c.close >= c.open ? UP : DOWN;
+
+const DEFAULT_TUNNEL = 'https://uindicari.serveousercontent.com';
+const urlApi = new URLSearchParams(location.search).get('api');
+localStorage.removeItem('vsa_api_base');
+const API_BASE = location.hostname === 'localhost' || location.hostname === '127.0.0.1'
+  ? ''
+  : (urlApi ? urlApi.replace(/\/+$/, '') : DEFAULT_TUNNEL);
+
+function fmtTime(sec) {
+  return new Date(sec * 1000).toISOString().slice(0, 16).replace('T', ' ');
+}
+
+chart.subscribeCrosshairMove(p => {
+  if (!p || !p.time) return;
+  const bar = p.seriesData.get(candles);
+  if (!bar) return;
+  document.getElementById('chTime').textContent = 'Time: ' + fmtTime(p.time);
+  document.getElementById('chOpen').textContent = 'O: ' + bar.open.toFixed(2);
+  document.getElementById('chHigh').textContent = 'H: ' + bar.high.toFixed(2);
+  document.getElementById('chLow').textContent = 'L: ' + bar.low.toFixed(2);
+  document.getElementById('chClose').textContent = 'C: ' + bar.close.toFixed(2);
+  const v = volMap.get(p.time);
+  document.getElementById('chVol').textContent = 'Vol: ' + (v !== undefined ? v : '--');
+});
+
+function drawMarkers() {
+  const mine = [...labels].map(t => ({
+    time: t, position: 'belowBar', color: '#00e5ff', shape: 'square', text: 'MY'
+  }));
+  const aiMap = new Map();
+  modelMarkers.forEach(m => aiMap.set(m.time, m));
+  liveMarkers.forEach(m => aiMap.set(m.time, m));
+  candles.setMarkers(mine.concat([...aiMap.values()]).sort((a, b) => a.time - b.time));
+}
+
+let activeTool = 'cursor';
+let drawStart = null;
+let hoverPt = null;
+const drawings = [];
+const drawCanvas = document.getElementById('drawCanvas');
+const ctx = drawCanvas.getContext('2d');
+const toolHint = document.getElementById('toolHint');
+
+function resizeCanvas() {
+  drawCanvas.width = chartEl.clientWidth;
+  drawCanvas.height = chartEl.clientHeight;
+  renderDrawings();
+}
+
+function setTool(tool) {
+  activeTool = tool;
+  drawStart = null;
+  hoverPt = null;
+  ['toolCursor', 'toolTrend', 'toolFib', 'toolRect'].forEach(id => document.getElementById(id).classList.remove('active'));
+  if (tool === 'cursor') {
+    document.getElementById('toolCursor').classList.add('active');
+    drawCanvas.style.pointerEvents = 'none';
+    toolHint.classList.add('hidden');
+  } else {
+    const map = { trend: ['toolTrend', 'Trend Line: click start & end point'], fib: ['toolFib', 'Fib Retracement: click swing start & end'], rect: ['toolRect', 'Square / Zone: click two opposite corners'] };
+    document.getElementById(map[tool][0]).classList.add('active');
+    drawCanvas.style.pointerEvents = 'auto';
+    toolHint.textContent = map[tool][1];
+    toolHint.classList.remove('hidden');
+  }
+  renderDrawings();
+}
+
+function undoDrawing() {
+  drawings.pop();
+  drawStart = null;
+  renderDrawings();
+}
+
+function clearDrawings() {
+  drawings.length = 0;
+  drawStart = null;
+  renderDrawings();
+}
+
+function drawShape(d, isPreview) {
+  const ts = chart.timeScale();
+  const x1 = ts.timeToCoordinate(d.t1), y1 = candles.priceToCoordinate(d.p1);
+  const x2 = ts.timeToCoordinate(d.t2), y2 = candles.priceToCoordinate(d.p2);
+  if (x1 === null || y1 === null || x2 === null || y2 === null) return;
+
+  ctx.save();
+  if (isPreview) ctx.globalAlpha = 0.75;
+
+  if (d.type === 'trend') {
+    ctx.strokeStyle = '#5ed29c';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    [[x1, y1], [x2, y2]].forEach(([px, py]) => {
+      ctx.fillStyle = '#070b0a';
+      ctx.beginPath();
+      ctx.arc(px, py, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    });
+  } else if (d.type === 'rect') {
+    const rx = Math.min(x1, x2), ry = Math.min(y1, y2);
+    const rw = Math.abs(x2 - x1), rh = Math.abs(y2 - y1);
+    ctx.fillStyle = 'rgba(94, 210, 156, 0.14)';
+    ctx.strokeStyle = '#5ed29c';
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(rx, ry, rw, rh);
+    ctx.strokeRect(rx, ry, rw, rh);
+  } else if (d.type === 'fib') {
+    const levels = [
+      { r: 0, c: '#94a3b8' },
+      { r: 0.236, c: '#64748b' },
+      { r: 0.382, c: '#38bdf8' },
+      { r: 0.5, c: '#fbbf24' },
+      { r: 0.618, c: '#5ed29c' },
+      { r: 0.786, c: '#a78bfa' },
+      { r: 1, c: '#94a3b8' },
+    ];
+    const lx = Math.min(x1, x2), rx = Math.max(x1, x2);
+    const y50 = candles.priceToCoordinate(d.p1 + (d.p2 - d.p1) * 0.5);
+    const y618 = candles.priceToCoordinate(d.p1 + (d.p2 - d.p1) * 0.618);
+    if (y50 !== null && y618 !== null) {
+      ctx.fillStyle = 'rgba(94, 210, 156, 0.12)';
+      ctx.fillRect(lx, Math.min(y50, y618), Math.max(40, rx - lx), Math.abs(y618 - y50));
+    }
+    ctx.font = '11px monospace';
+    levels.forEach(lv => {
+      const price = d.p1 + (d.p2 - d.p1) * lv.r;
+      const y = candles.priceToCoordinate(price);
+      if (y === null) return;
+      ctx.strokeStyle = lv.c;
+      ctx.lineWidth = (lv.r === 0.5 || lv.r === 0.618) ? 1.6 : 1;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(lx, y);
+      ctx.lineTo(Math.max(lx + 60, rx), y);
+      ctx.stroke();
+      ctx.fillStyle = lv.c;
+      ctx.fillText(lv.r + ' (' + price.toFixed(2) + ')', lx + 4, y - 3);
+    });
+  }
+  ctx.restore();
+}
+
+function renderDrawings() {
+  ctx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+  drawings.forEach(d => drawShape(d, false));
+  if (drawStart && hoverPt && activeTool !== 'cursor') {
+    drawShape({ type: activeTool, t1: drawStart.t, p1: drawStart.p, t2: hoverPt.t, p2: hoverPt.p }, true);
+  }
+}
+
+drawCanvas.addEventListener('mousemove', e => {
+  if (!drawStart || activeTool === 'cursor') return;
+  const rect = drawCanvas.getBoundingClientRect();
+  const price = candles.coordinateToPrice(e.clientY - rect.top);
+  const time = chart.timeScale().coordinateToTime(e.clientX - rect.left);
+  if (price !== null && time !== null) {
+    hoverPt = { t: time, p: price };
+    renderDrawings();
+  }
+});
+
+drawCanvas.addEventListener('click', e => {
+  if (activeTool === 'cursor') return;
+  const rect = drawCanvas.getBoundingClientRect();
+  const price = candles.coordinateToPrice(e.clientY - rect.top);
+  const time = chart.timeScale().coordinateToTime(e.clientX - rect.left);
+  if (price === null || time === null) return;
+
+  if (!drawStart) {
+    drawStart = { t: time, p: price };
+    hoverPt = { t: time, p: price };
+    toolHint.textContent = 'Click second point to finish';
+  } else {
+    drawings.push({ type: activeTool, t1: drawStart.t, p1: drawStart.p, t2: time, p2: price });
+    drawStart = null;
+    hoverPt = null;
+    renderDrawings();
+    setTool('cursor');
+  }
+});
+
+chart.timeScale().subscribeVisibleTimeRangeChange(renderDrawings);
+
+chart.subscribeClick(p => {
+  if (activeTool !== 'cursor' || !p.time) return;
+  if (labels.has(p.time)) labels.delete(p.time); else labels.add(p.time);
+  localStorage.setItem('labels_' + currentTf, JSON.stringify([...labels]));
+  drawMarkers();
+});
+
+const terminalEl = document.getElementById('terminal');
+function setFullscreen(on) {
+  terminalEl.classList.toggle('is-fullscreen', on);
+  document.getElementById('viewModeLabel').textContent = on ? 'Medium View' : 'Full Screen';
+  document.getElementById('btnFull').classList.toggle('active', on);
+  document.getElementById('btnMedium').classList.toggle('active', !on);
+  setTimeout(() => {
+    chart.applyOptions({ width: chartEl.clientWidth, height: chartEl.clientHeight });
+    resizeCanvas();
+  }, 50);
+}
+function toggleFullscreen() {
+  setFullscreen(!terminalEl.classList.contains('is-fullscreen'));
+}
+
+function exportLabels() {
+  const rows = ['tf,time'];
+  ['M1', 'M3', 'M5', 'M15', 'M30', 'H1'].forEach(tf => {
+    JSON.parse(localStorage.getItem('labels_' + tf) || '[]')
+      .sort((a, b) => a - b)
+      .forEach(t => rows.push(tf + ',' + fmtTime(t)));
+  });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([rows.join('\n')], { type: 'text/csv' }));
+  a.download = 'my_labels_all.csv';
+  a.click();
+}
+
+async function getCandles(tf, count) {
+  if (!API_BASE && (location.hostname.endsWith('.vercel.app') || location.hostname.endsWith('.github.io'))) {
+    throw new Error('static host without api tunnel');
+  }
+  const r = await fetch(API_BASE + '/api/candles?tf=' + tf + '&count=' + count);
+  if (!r.ok) throw new Error('api error');
+  return r.json();
+}
+
+async function refreshLiveSignals(tf) {
+  if (!API_BASE && (location.hostname.endsWith('.vercel.app') || location.hostname.endsWith('.github.io'))) {
+    return;
+  }
+  try {
+    const r = await fetch(API_BASE + '/api/signals?tf=' + tf + '&count=3000');
+    if (!r.ok) return;
+    const res = await r.json();
+    if (tf !== currentTf) return;
+    modelMarkers = [];
+    liveMarkers = Array.isArray(res.markers) ? res.markers : [];
+    const pct = Math.round((res.threshold || 0) * 100);
+    aiInfo = res.untrained
+      ? '  |  AI: no ' + tf + ' labels yet'
+      : '  |  AI flags today: ' + (res.today_count || 0) + ' (total ' + liveMarkers.length + ', min ' + pct + '%)';
+    drawMarkers();
+  } catch (e) {}
+}
+
+async function load(tf) {
+  currentTf = tf;
+  document.querySelectorAll('[data-tf]').forEach(b => b.classList.toggle('active', b.dataset.tf === tf));
+  lastTime = Infinity;
+  liveMarkers = [];
+  aiInfo = '';
+  let data;
+  try {
+    data = await getCandles(tf, 3000);
+    isOffline = false;
+  } catch (e) {
+    isOffline = true;
+    data = await (await fetch('data_' + tf + '.json')).json();
+    statusEl.textContent = 'SAVED SNAPSHOT (' + tf + ') - PC live tunnel offline';
+  }
+  if (tf !== currentTf) return;
+  volMap.clear();
+  data.forEach(d => volMap.set(d.time, d.volume));
+  candles.setData(data);
+  volume.setData(data.map(d => ({ time: d.time, value: d.volume, color: volColor(d) })));
+  lastTime = data.length ? data[data.length - 1].time : 0;
+  try {
+    modelMarkers = await (await fetch('model_' + tf + '.json')).json();
+  } catch (e) { modelMarkers = []; }
+  labels = new Set(JSON.parse(localStorage.getItem('labels_' + tf) || '[]'));
+  drawMarkers();
+  chart.timeScale().fitContent();
+  resizeCanvas();
+  refreshLiveSignals(tf);
+}
+
+setInterval(async () => {
+  const tf = currentTf;
+  let d;
+  try {
+    d = await getCandles(tf, 2);
+    isOffline = false;
+  } catch (e) {
+    if (!isOffline) statusEl.textContent = 'OFFLINE - is server.py running?';
+    return;
+  }
+  if (tf !== currentTf || !Array.isArray(d) || !d.length) return;
+  try {
+    d.forEach(c => {
+      if (c.time < lastTime) return;
+      candles.update(c);
+      volume.update({ time: c.time, value: c.volume, color: volColor(c) });
+      volMap.set(c.time, c.volume);
+      lastTime = c.time;
+    });
+  } catch (e) { console.error(e); }
+  const last = d[d.length - 1];
+  statusEl.textContent = 'LIVE  ' + tf + '  close ' + last.close.toFixed(2) + '  vol ' + last.volume +
+    '  candle ' + fmtTime(last.time) + aiInfo;
+}, 1000);
+
+setInterval(() => refreshLiveSignals(currentTf), 5000);
+
+load('M5');
+</script>
+</body>
+</html>
