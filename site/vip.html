@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VIP Access — CodeNest × XAUUSD VSA AI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      background-color: #070b0a;
+      color: #ffffff;
+      font-family: 'Inter', sans-serif;
+    }
+    .font-jakarta { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-serif-italic { font-family: 'Instrument Serif', serif; font-style: italic; }
+
+    .liquid-glass {
+      position: relative;
+      width: 200px;
+      height: 200px;
+      background: rgba(255, 255, 255, 0.01);
+      background-blend-mode: luminosity;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+    }
+    .liquid-glass::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      padding: 1.4px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.06));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="bg-[#070b0a] text-white antialiased overflow-x-hidden">
+  <!-- Global Navigation -->
+  <header class="fixed top-0 inset-x-0 z-50 border-b border-white/10 bg-[#070b0a]/75 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-2.5 text-white font-extrabold tracking-tight text-lg">
+        <span class="w-2.5 h-2.5 rounded-full bg-[#5ed29c]"></span>
+        <span>CodeNest<span class="text-[#5ed29c]">.</span>VSA</span>
+      </a>
+      <nav class="hidden md:flex items-center gap-8 text-[16px] font-medium">
+        <a href="index.html#terminal" class="hover:text-[#5ed29c] transition">LIVE CHART</a>
+        <a href="#hedging" class="hover:text-[#5ed29c] transition">HEDGING</a>
+        <a href="#targets" class="hover:text-[#5ed29c] transition">DAILY TARGET</a>
+        <a href="index.html" class="rounded-full bg-[#5ed29c] text-[#070b0a] px-5 py-1.5 text-sm font-bold uppercase tracking-wide hover:opacity-90 transition">
+          Back to Chart
+        </a>
+      </nav>
+      <button id="menuOpenBtn" class="md:hidden text-white p-2" aria-label="Open menu">
+        <i data-lucide="menu" class="w-6 h-6"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Overlay Menu -->
+  <div id="mobileMenu" class="fixed inset-0 z-50 bg-[#070b0a]/95 backdrop-blur-xl hidden flex-col items-center justify-center gap-8 text-2xl font-bold">
+    <button id="menuCloseBtn" class="absolute top-5 right-6 text-white p-2" aria-label="Close menu">
+      <i data-lucide="x" class="w-7 h-7"></i>
+    </button>
+    <a href="index.html#terminal" class="hover:text-[#5ed29c]" onclick="toggleMobileMenu(false)">LIVE CHART</a>
+    <a href="#hedging" class="hover:text-[#5ed29c]" onclick="toggleMobileMenu(false)">HEDGING</a>
+    <a href="#targets" class="hover:text-[#5ed29c]" onclick="toggleMobileMenu(false)">DAILY TARGET</a>
+    <a href="index.html" class="rounded-full bg-[#5ed29c] text-[#070b0a] px-7 py-2.5 text-base uppercase">Back to Chart</a>
+  </div>
+
+  <!-- Hero Section -->
+  <section class="relative min-h-screen flex items-center pt-24 pb-20 overflow-hidden">
+    <video
+      src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261218_054815_a00891fb-e58e-427e-a1bd-97790a8a22f9.mp4"
+      autoplay muted loop playsinline
+      class="absolute inset-0 w-full h-full object-cover opacity-60 pointer-events-none">
+    </video>
+    <div class="absolute inset-0 bg-gradient-to-r from-[#070b0a] via-[#070b0a]/75 to-transparent pointer-events-none"></div>
+    <div class="absolute inset-0 bg-gradient-to-t from-[#070b0a] via-transparent to-[#070b0a]/40 pointer-events-none"></div>
+
+    <!-- 25% / 50% / 75% Desktop Grid -->
+    <div class="hidden md:block absolute inset-y-0 left-1/4 w-px bg-white/10 pointer-events-none"></div>
+    <div class="hidden md:block absolute inset-y-0 left-1/2 w-px bg-white/10 pointer-events-none"></div>
+    <div class="hidden md:block absolute inset-y-0 left-3/4 w-px bg-white/10 pointer-events-none"></div>
+
+    <!-- Central Top SVG Ellipse Glow -->
+    <svg class="absolute -top-24 left-1/2 -translate-x-1/2 w-[900px] h-[340px] pointer-events-none opacity-65" viewBox="0 0 900 340" fill="none">
+      <defs>
+        <filter id="vipGlow" x="-20%" y="-40%" width="140%" height="180%">
+          <feGaussianBlur stdDeviation="25" />
+        </filter>
+      </defs>
+      <ellipse cx="450" cy="120" rx="340" ry="75" fill="url(#vipGrad)" filter="url(#vipGlow)" />
+      <defs>
+        <linearGradient id="vipGrad" x1="110" y1="120" x2="790" y2="120" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#0f766e" />
+          <stop offset="0.5" stop-color="#5ed29c" />
+          <stop offset="1" stop-color="#06b6d4" />
+        </linearGradient>
+      </defs>
+    </svg>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-6 w-full grid lg:grid-cols-12 gap-12 items-center">
+      <div class="lg:col-span-7">
+        <!-- Liquid Glass Card -->
+        <div class="liquid-glass translate-y-[-50px] p-5 flex flex-col justify-between mb-2">
+          <span class="text-[14px] font-semibold text-[#5ed29c] tracking-wider">[ 2025 ]</span>
+          <div>
+            <p class="text-[18px] leading-snug font-semibold text-white">
+              Taught by <span class="font-serif-italic text-[21px] text-[#5ed29c] font-normal">Industry</span> Professionals
+            </p>
+            <p class="text-[11px] text-white/65 mt-1.5 leading-relaxed">
+              Free VIP hedging playbooks, auto daily targets, and live SL/TP execution.
+            </p>
+          </div>
+        </div>
+
+        <p class="font-jakarta font-bold text-[11px] uppercase tracking-[0.22em] text-[#5ed29c] mb-3">
+          VIP Free Access • XAUUSD VSA Desk
+        </p>
+        <h1 class="font-extrabold uppercase tracking-tight text-[40px] md:text-[72px] leading-[0.98]">
+          TRADE WITH SMART MONEY<span class="text-[#5ed29c]">.</span>
+        </h1>
+        <p class="text-[14px] text-white/70 max-w-[512px] mt-5 leading-relaxed">
+          Unlock our complete VIP toolkit at zero cost: institutional VSA hedging techniques, automated daily profit targets, and live TradingView-style Stop Loss &amp; Take Profit levels synced with FBS MT5.
+        </p>
+        <div class="mt-8 flex flex-wrap items-center gap-4">
+          <a href="index.html#terminal" class="inline-flex items-center gap-2.5 rounded-full bg-[#5ed29c] text-[#070b0a] font-bold uppercase text-sm px-7 py-3.5 hover:opacity-90 transition">
+            <span>Open Live Chart</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+          <a href="#hedging" class="inline-flex items-center gap-2 rounded-full border border-white/20 text-white text-sm font-semibold px-6 py-3.5 hover:border-[#5ed29c] hover:text-[#5ed29c] transition">
+            Explore Free VIP Perks
+          </a>
+        </div>
+      </div>
+
+      <!-- VIP Perks Summary Cards -->
+      <div class="lg:col-span-5 space-y-4">
+        <div id="hedging" class="rounded-2xl border border-white/10 bg-white/[0.03] backdrop-blur-md p-5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-jakarta font-bold uppercase tracking-widest text-[#5ed29c]">01 • Free VIP</span>
+            <span class="text-xs px-2.5 py-0.5 rounded-full bg-[#5ed29c]/15 text-[#5ed29c] font-semibold">Included</span>
+          </div>
+          <h3 class="text-lg font-bold mt-2">Hedging Techniques</h3>
+          <p class="text-xs text-white/65 mt-1.5 leading-relaxed">
+            Protect open XAUUSD positions during Buying/Selling Climax spikes using counter-hedge triggers at key S/R zones without blowing drawdown limits.
+          </p>
+        </div>
+
+        <div id="targets" class="rounded-2xl border border-white/10 bg-white/[0.03] backdrop-blur-md p-5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-jakarta font-bold uppercase tracking-widest text-[#5ed29c]">02 • Automated</span>
+            <span class="text-xs px-2.5 py-0.5 rounded-full bg-[#5ed29c]/15 text-[#5ed29c] font-semibold">Daily Plan</span>
+          </div>
+          <h3 class="text-lg font-bold mt-2">Auto Daily Target &amp; SL / TP</h3>
+          <p class="text-xs text-white/65 mt-1.5 leading-relaxed">
+            Dynamic ATR-based Stop Loss, 1:2.5 Take Profit, and daily equity cap calculated automatically from live FBS tick data.
+          </p>
+          <div class="grid grid-cols-3 gap-2 mt-4 text-center">
+            <div class="rounded-xl bg-[#070b0a]/80 border border-white/10 p-2.5">
+              <div class="text-[10px] text-white/50 uppercase">Daily Goal</div>
+              <div class="text-sm font-bold text-[#5ed29c] mt-0.5">+2.5%</div>
+            </div>
+            <div class="rounded-xl bg-[#070b0a]/80 border border-white/10 p-2.5">
+              <div class="text-[10px] text-white/50 uppercase">Default SL</div>
+              <div class="text-sm font-bold text-rose-400 mt-0.5">1.0× ATR</div>
+            </div>
+            <div class="rounded-xl bg-[#070b0a]/80 border border-white/10 p-2.5">
+              <div class="text-[10px] text-white/50 uppercase">Default TP</div>
+              <div class="text-sm font-bold text-emerald-400 mt-0.5">2.5× ATR</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    lucide.createIcons();
+    const mobileMenu = document.getElementById('mobileMenu');
+    function toggleMobileMenu(show) {
+      mobileMenu.classList.toggle('hidden', !show);
+      mobileMenu.classList.toggle('flex', show);
+    }
+    document.getElementById('menuOpenBtn').onclick = () => toggleMobileMenu(true);
+    document.getElementById('menuCloseBtn').onclick = () => toggleMobileMenu(false);
+  </script>
+</body>
+</html>
