@@ -32,6 +32,16 @@
       opacity: 1;
       transform: scale(1.08);
     }
+    @keyframes quickBlink {
+      0%   { opacity: 1; }
+      25%  { opacity: 0.12; }
+      50%  { opacity: 0.85; }
+      75%  { opacity: 0.05; }
+      100% { opacity: 1; }
+    }
+    .headline-blink {
+      animation: quickBlink 0.36s ease-in-out;
+    }
   </style>
 </head>
 <body class="bg-[#070b0a] text-white antialiased min-h-screen flex flex-col overflow-x-hidden">
@@ -121,7 +131,7 @@
             <span class="w-2 h-2 rounded-full bg-[#5ed29c] animate-pulse"></span>
             <span id="heroSessionBadge">Current Session: Checking...</span>
           </span>
-          <h1 class="font-extrabold tracking-tight text-4xl md:text-6xl leading-[1.04]">
+          <h1 id="heroHeadline" class="font-extrabold tracking-tight text-4xl md:text-6xl leading-[1.04] min-h-[1.2em]">
             Where gold shows its hand<span class="text-[#5ed29c]">.</span>
           </h1>
           <p class="text-base md:text-lg text-white/80 max-w-2xl mt-4 leading-relaxed">
@@ -335,6 +345,24 @@
 
     updateSessions();
     setInterval(updateSessions, 1000);
+
+    // Rotating headline quotes every 4.5 seconds with crisp blink effect
+    const QUOTES = [
+      'Where gold shows its hand',
+      'Practice makes a trader perfect',
+      'Nothing in the market comes free',
+      'Volume never lies to the patient',
+      'Discipline beats emotion every session'
+    ];
+    let qIdx = 0;
+    const h1El = document.getElementById('heroHeadline');
+    setInterval(() => {
+      qIdx = (qIdx + 1) % QUOTES.length;
+      h1El.classList.remove('headline-blink');
+      void h1El.offsetWidth;
+      h1El.innerHTML = QUOTES[qIdx] + '<span class="text-[#5ed29c]">.</span>';
+      h1El.classList.add('headline-blink');
+    }, 4500);
   </script>
 </body>
 </html>
