@@ -1,6 +1,11 @@
-# XAUUSD VSA Climax AI (FBS MT5 Live + Web Platform)
+# MAX VSA — XAUUSD VSA Climax AI (FBS MT5 Live + Web Platform)
 
 An end-to-end **AI Architecture** final project for **Volume Spread Analysis (VSA)** on **XAUUSD (Gold)** using live OHLC and tick-volume data from **FBS MetaTrader 5 (`FBSTradestone-Demo`)**. The system detects **Buying Climax (`BC`)** and **Selling Climax (`SC`)** bars across multiple timeframes (`M1`, `M3`, `M5`, `M15`) and presents them on an interactive TradingView Lightweight Charts web interface.
+
+- **Student:** SAMIULLAH (`70177457`) — BS Embedded Systems, Section C (Instructor: Sir Awais)
+- **Live Website:** https://fbs-xauusd-vsa-platform-site.vercel.app/
+- **GitHub Repository:** https://github.com/MalikSami07/fbs-xauusd-vsa-platform
+- **Demo Video (Google Drive):** https://drive.google.com/file/d/1wsKv7LmuZrz1CwF_Dd_dYCFw9v2XrG2v/view?usp=sharing
 
 ---
 
