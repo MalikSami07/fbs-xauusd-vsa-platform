@@ -57,6 +57,7 @@
           <span>XAUUSD<span class="text-[#5ed29c]">.</span>VSA</span>
         </a>
         <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-white/80">
+          <a href="#architecture" class="hover:text-[#5ed29c] transition">Architecture</a>
           <a href="#sessions" class="hover:text-[#5ed29c] transition">Sessions</a>
           <a href="#news" class="hover:text-[#5ed29c] transition flex items-center gap-1.5">
             <span class="w-2 h-2 rounded-full bg-rose-500"></span>
@@ -166,12 +167,49 @@
     </div>
   </section>
 
-  <!-- 2. Live Market Sessions Section -->
+  <!-- 2. 5-Stage AI Architecture Section -->
+  <section id="architecture" class="py-12 border-b border-white/10 bg-[#070b0a]">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="mb-6">
+        <p class="text-[11px] font-jakarta font-bold uppercase tracking-widest text-[#5ed29c]">AI Architecture Pipeline</p>
+        <h2 class="text-2xl md:text-3xl font-extrabold mt-1">How the VSA Climax Model Works</h2>
+      </div>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div class="rounded-2xl border border-white/10 bg-[#0b100f] p-4">
+          <div class="text-[10px] font-jakarta font-bold uppercase text-[#5ed29c]">01 • Data Source</div>
+          <div class="text-sm font-bold mt-1">FBS MT5 Feed</div>
+          <p class="text-xs text-white/60 mt-1">Real-time XAUUSD OHLC &amp; tick volume across M1–D1 via Windows MetaTrader5.</p>
+        </div>
+        <div class="rounded-2xl border border-white/10 bg-[#0b100f] p-4">
+          <div class="text-[10px] font-jakarta font-bold uppercase text-[#5ed29c]">02 • Features</div>
+          <div class="text-sm font-bold mt-1">19 VSA Signals</div>
+          <p class="text-xs text-white/60 mt-1">ATR background trend, wicks, weak close, volume rank, and effort vs. result.</p>
+        </div>
+        <div class="rounded-2xl border border-white/10 bg-[#0b100f] p-4">
+          <div class="text-[10px] font-jakarta font-bold uppercase text-[#5ed29c]">03 • ML Ensemble</div>
+          <div class="text-sm font-bold mt-1">Per-TF Trees</div>
+          <p class="text-xs text-white/60 mt-1">Separate ExtraTrees + RandomForest (0.6 ET + 0.4 RF) trained per timeframe.</p>
+        </div>
+        <div class="rounded-2xl border border-white/10 bg-[#0b100f] p-4">
+          <div class="text-[10px] font-jakarta font-bold uppercase text-[#5ed29c]">04 • Inference</div>
+          <div class="text-sm font-bold mt-1">BC / SC Markers</div>
+          <p class="text-xs text-white/60 mt-1">Closed-bar scoring with calibrated thresholds flags Buying &amp; Selling Climaxes.</p>
+        </div>
+        <div class="rounded-2xl border border-white/10 bg-[#0b100f] p-4">
+          <div class="text-[10px] font-jakarta font-bold uppercase text-[#5ed29c]">05 • Delivery</div>
+          <div class="text-sm font-bold mt-1">Live + Snapshot</div>
+          <p class="text-xs text-white/60 mt-1">Streams live from Python API when online; falls back to saved JSON on Vercel.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Live Market Sessions Section -->
   <section id="sessions" class="py-14 border-b border-white/10 bg-[#090e0d]">
     <div class="max-w-7xl mx-auto px-6">
       <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
         <div>
-          <p class="text-[11px] font-jakarta font-bold uppercase tracking-widest text-[#5ed29c]">Global Liquidity Windows</p>
+          <p class="text-[11px] font-jakarta font-bold uppercase tracking-widest text-[#5ed29c]">Global Liquidity Windows • Standard UTC (Non-DST)</p>
           <h2 class="text-2xl md:text-3xl font-extrabold mt-1">Market Sessions &amp; Current Session</h2>
         </div>
         <div class="rounded-xl border border-white/10 bg-[#070b0a] px-4 py-2 text-xs font-mono text-white/80">
@@ -192,7 +230,7 @@
         <div>
           <div class="inline-flex items-center gap-2 text-[11px] font-jakarta font-bold uppercase tracking-widest text-rose-400">
             <i data-lucide="flame" class="w-3.5 h-3.5"></i>
-            <span>Red Folder • High Impact Only</span>
+            <span>Red Folder • Static Weekly Reference Guide (Non-Live)</span>
           </div>
           <h2 class="text-2xl md:text-3xl font-extrabold mt-1">Weekly High-Alert Gold (USD) News</h2>
         </div>

@@ -21,6 +21,7 @@ FEATS = [
 ]
 STATIC_MODEL_END = pd.Timestamp("2026-12-15")
 lock = threading.Lock()
+MODELS = {}
 
 
 def compute_features(df):
@@ -63,12 +64,6 @@ def compute_features(df):
     df["effort_vs_res"] = df.vol_ratio / (df.body + 0.15)
     df["hour"] = df.time.dt.hour
     return df
-
-
-if not mt5.initialize():
-    raise SystemExit("MT5 connection failed: " + str(mt5.last_error()))
-mt5.symbol_select(SYMBOL, True)
-print("Connected to:", mt5.account_info().server)
 
 
 def _load_tf_frame(tf):
@@ -118,7 +113,7 @@ def _calibrate_threshold(sub):
     split_date = dates[max(1, int(len(dates) * 0.6))]
     train_sub = sub[sub.time.dt.date < split_date]
     val = sub[sub.time.dt.date >= split_date].copy()
-    if train_sub.y.sum() == 0 or val.empty:
+    if len(np.unique(train_sub.y)) < 2 or val.empty:
         return 0.25
     val_models = _fit_ensemble(train_sub[FEATS], train_sub.y)
     val["p"] = _predict_ensemble(val_models, val[FEATS])
@@ -143,7 +138,7 @@ def train_climax_models():
         t_min = grp.time.min() - pd.Timedelta(days=1)
         t_max = grp.time.max() + pd.Timedelta(minutes=1)
         sub = ok[(ok.time >= t_min) & (ok.time <= t_max)].copy()
-        if sub.y.sum() == 0:
+        if sub.y.sum() == 0 or len(np.unique(sub.y)) < 2:
             continue
         ens = _fit_ensemble(sub[FEATS], sub.y)
         thresh = _calibrate_threshold(sub)
@@ -152,7 +147,14 @@ def train_climax_models():
     return models
 
 
-MODELS = train_climax_models()
+def init_app():
+    """Initialize MT5 connection and train per-timeframe climax models."""
+    if not mt5.initialize():
+        raise SystemExit("MT5 connection failed: " + str(mt5.last_error()))
+    mt5.symbol_select(SYMBOL, True)
+    print("Connected to:", mt5.account_info().server)
+    MODELS.clear()
+    MODELS.update(train_climax_models())
 
 
 def build_signal_markers(tf, count=3000):
@@ -238,5 +240,6 @@ class Handler(SimpleHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    init_app()
     print("Open http://localhost:8000")
     ThreadingHTTPServer(("", 8000), Handler).serve_forever()

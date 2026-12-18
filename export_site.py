@@ -1,8 +1,9 @@
 import json
 import os
 import MetaTrader5 as mt5
-from server import SYMBOL, TFS, MODELS, build_signal_markers
+from server import SYMBOL, TFS, MODELS, init_app, build_signal_markers
 
+init_app()
 os.makedirs("site", exist_ok=True)
 
 for tf, mt5_tf in TFS.items():

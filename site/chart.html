@@ -83,6 +83,7 @@
     </div>
 
     <div class="flex items-center gap-2">
+      <span id="modeBadge" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-white/10 text-white/70">CONNECTING</span>
       <span id="status" class="text-xs text-white/80 font-mono">connecting...</span>
       <button onclick="toggleFullscreen()" class="tf-btn flex items-center gap-1.5">
         <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
@@ -191,7 +192,21 @@ const IS_ADMIN = location.hostname === 'localhost' || location.hostname === '127
 if (IS_ADMIN) document.getElementById('exportBtn').classList.remove('hidden');
 
 const statusEl = document.getElementById('status');
+const modeBadge = document.getElementById('modeBadge');
 const volColor = c => c.close >= c.open ? UP : DOWN;
+
+function setModeBadge(mode) {
+  if (mode === 'live') {
+    modeBadge.textContent = 'LIVE AI';
+    modeBadge.className = 'text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#5ed29c] text-[#070b0a]';
+  } else if (mode === 'snapshot') {
+    modeBadge.textContent = 'SAVED SNAPSHOT';
+    modeBadge.className = 'text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300';
+  } else {
+    modeBadge.textContent = 'OFFLINE';
+    modeBadge.className = 'text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300';
+  }
+}
 
 const DEFAULT_TUNNEL = 'https://uindicari.serveousercontent.com';
 const urlApi = new URLSearchParams(location.search).get('api');
@@ -425,13 +440,23 @@ function exportLabels() {
   a.click();
 }
 
+async function fetchJson(url, timeoutMs = 5000) {
+  const ctrl = new AbortController();
+  const id = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const r = await fetch(url, { signal: ctrl.signal });
+    if (!r.ok) throw new Error('http ' + r.status);
+    return await r.json();
+  } finally {
+    clearTimeout(id);
+  }
+}
+
 async function getCandles(tf, count) {
   if (!API_BASE && (location.hostname.endsWith('.vercel.app') || location.hostname.endsWith('.github.io'))) {
     throw new Error('static host without api tunnel');
   }
-  const r = await fetch(API_BASE + '/api/candles?tf=' + tf + '&count=' + count);
-  if (!r.ok) throw new Error('api error');
-  return r.json();
+  return fetchJson(API_BASE + '/api/candles?tf=' + tf + '&count=' + count, 5000);
 }
 
 async function refreshLiveSignals(tf) {
@@ -439,9 +464,7 @@ async function refreshLiveSignals(tf) {
     return;
   }
   try {
-    const r = await fetch(API_BASE + '/api/signals?tf=' + tf + '&count=3000');
-    if (!r.ok) return;
-    const res = await r.json();
+    const res = await fetchJson(API_BASE + '/api/signals?tf=' + tf + '&count=3000', 8000);
     if (tf !== currentTf) return;
     modelMarkers = [];
     liveMarkers = Array.isArray(res.markers) ? res.markers : [];
@@ -463,10 +486,13 @@ async function load(tf) {
   try {
     data = await getCandles(tf, 3000);
     isOffline = false;
+    setModeBadge('live');
   } catch (e) {
     isOffline = true;
+    setModeBadge('snapshot');
     data = await (await fetch('data_' + tf + '.json')).json();
-    statusEl.textContent = 'SAVED SNAPSHOT (' + tf + ') - PC live tunnel offline';
+    const lastTs = data.length ? fmtTime(data[data.length - 1].time) : '--';
+    statusEl.textContent = tf + ' • Last bar: ' + lastTs + ' (PC live API offline)';
   }
   if (tf !== currentTf) return;
   volMap.clear();
@@ -490,8 +516,12 @@ setInterval(async () => {
   try {
     d = await getCandles(tf, 2);
     isOffline = false;
+    setModeBadge('live');
   } catch (e) {
-    if (!isOffline) statusEl.textContent = 'OFFLINE - is server.py running?';
+    if (!isOffline) {
+      setModeBadge('offline');
+      statusEl.textContent = 'OFFLINE - showing saved snapshot';
+    }
     return;
   }
   if (tf !== currentTf || !Array.isArray(d) || !d.length) return;
