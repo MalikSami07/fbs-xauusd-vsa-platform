@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -45,11 +45,18 @@
           <span>XAUUSD<span class="text-[#5ed29c]">.</span>VSA</span>
         </a>
         <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-white/80">
+          <a href="#sessions" class="hover:text-[#5ed29c] transition">Sessions</a>
+          <a href="#news" class="hover:text-[#5ed29c] transition flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+            <span>News</span>
+          </a>
+          <a href="#club" class="hover:text-[#5ed29c] transition">Max Club</a>
           <a href="vip.html" class="hover:text-[#5ed29c] transition">VIP</a>
           <a href="chart.html" class="hover:text-[#5ed29c] transition">Chart</a>
         </nav>
       </div>
       <div class="flex items-center gap-3">
+        <a href="#news" class="md:hidden rounded-full border border-rose-500/40 text-rose-300 px-3 py-1.5 text-xs font-bold">News</a>
         <a href="vip.html" class="rounded-full border border-white/20 text-white px-4 py-1.5 text-xs font-bold uppercase tracking-wide hover:border-[#5ed29c] hover:text-[#5ed29c] transition">
           VIP
         </a>
@@ -60,8 +67,8 @@
     </div>
   </header>
 
-  <!-- Main Landing Page -->
-  <main class="relative flex-1 flex items-center py-12 overflow-hidden">
+  <!-- 1. Main Hero Section -->
+  <section class="relative py-12 md:py-16 overflow-hidden border-b border-white/10">
     <video
       src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261218_054815_a00891fb-e58e-427e-a1bd-97790a8a22f9.mp4"
       autoplay muted loop playsinline
@@ -86,7 +93,7 @@
     <div class="relative z-10 max-w-7xl mx-auto px-6 w-full grid lg:grid-cols-12 gap-10 items-center">
       <!-- LEFT: 3-Second Rotating Photo Card -->
       <div class="lg:col-span-4">
-        <div class="relative h-[430px] md:h-[500px] w-full overflow-hidden rounded-2xl border border-white/15 bg-[#0c1211] shadow-2xl">
+        <div class="relative h-[430px] md:h-[490px] w-full overflow-hidden rounded-2xl border border-white/15 bg-[#0c1211] shadow-2xl">
           <img src="images/slide1.jpg" alt="Institutional Desk" class="slide-img active" />
           <img src="images/slide2.jpg" alt="Market Heritage" class="slide-img" />
           <img src="images/slide3.jpg" alt="Wall Street Bull" class="slide-img" />
@@ -107,29 +114,164 @@
         </div>
       </div>
 
-      <!-- CENTER / RIGHT: Main Headline + CTA -->
-      <div class="lg:col-span-8">
-        <h1 class="font-extrabold tracking-tight text-4xl md:text-6xl leading-[1.04]">
-          Where gold shows its hand<span class="text-[#5ed29c]">.</span>
-        </h1>
-        <p class="text-base text-white/70 max-w-xl mt-4">
-          Live XAUUSD charts with buying and selling climax flags, on the same FBS candles you trade.
-        </p>
-        <div class="mt-8 flex flex-wrap items-center gap-4">
+      <!-- CENTER / RIGHT: Main Headline + Risk Warning -->
+      <div class="lg:col-span-8 space-y-5">
+        <div>
+          <span class="inline-flex items-center gap-2 rounded-full border border-[#5ed29c]/30 bg-[#5ed29c]/10 px-3 py-1 text-[11px] font-jakarta font-bold uppercase tracking-widest text-[#5ed29c] mb-4">
+            <span class="w-2 h-2 rounded-full bg-[#5ed29c] animate-pulse"></span>
+            <span id="heroSessionBadge">Current Session: Checking...</span>
+          </span>
+          <h1 class="font-extrabold tracking-tight text-4xl md:text-6xl leading-[1.04]">
+            Where gold shows its hand<span class="text-[#5ed29c]">.</span>
+          </h1>
+          <p class="text-base md:text-lg text-white/80 max-w-2xl mt-4 leading-relaxed">
+            Live XAU VSA detailed knowledge, experience-based trained model on real FBS candles.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-4">
           <a href="chart.html" class="inline-flex items-center gap-2 rounded-full bg-[#5ed29c] text-[#070b0a] font-bold text-sm px-7 py-3.5 hover:opacity-90 transition">
             <span>Open live chart</span>
             <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+          <a href="#news" class="inline-flex items-center gap-2 rounded-full border border-rose-500/40 bg-rose-500/10 text-rose-200 text-sm font-semibold px-6 py-3.5 hover:bg-rose-500/20 transition">
+            <i data-lucide="folder-warning" class="w-4 h-4 text-rose-400"></i>
+            <span>Weekly Red-Folder News</span>
           </a>
           <a href="vip.html" class="inline-flex items-center gap-2 rounded-full border border-white/20 text-white text-sm font-semibold px-6 py-3.5 hover:border-[#5ed29c] hover:text-[#5ed29c] transition">
             <span>VIP</span>
           </a>
         </div>
+
+        <!-- Risk Warning Box -->
+        <div class="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 flex items-start gap-3 max-w-2xl">
+          <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-400 shrink-0 mt-0.5"></i>
+          <p class="text-xs text-amber-100/85 leading-relaxed">
+            <strong class="text-amber-300">Risk Warning:</strong> Trading XAUUSD (Gold) and leveraged CFDs carries a high level of risk and may not be suitable for all investors. Our VSA AI climax signals are experience-based analytical tools for research and education — always manage Stop Loss and position size responsibly.
+          </p>
+        </div>
       </div>
     </div>
-  </main>
+  </section>
+
+  <!-- 2. Live Market Sessions Section -->
+  <section id="sessions" class="py-14 border-b border-white/10 bg-[#090e0d]">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
+        <div>
+          <p class="text-[11px] font-jakarta font-bold uppercase tracking-widest text-[#5ed29c]">Global Liquidity Windows</p>
+          <h2 class="text-2xl md:text-3xl font-extrabold mt-1">Market Sessions &amp; Current Session</h2>
+        </div>
+        <div class="rounded-xl border border-white/10 bg-[#070b0a] px-4 py-2 text-xs font-mono text-white/80">
+          UTC Clock: <span id="utcClock" class="text-[#5ed29c] font-bold">--:--:--</span>
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4" id="sessionsGrid">
+        <!-- Populated live by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Weekly Red-Folder High-Alert News Section -->
+  <section id="news" class="py-14 border-b border-white/10 bg-[#070b0a]">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+        <div>
+          <div class="inline-flex items-center gap-2 text-[11px] font-jakarta font-bold uppercase tracking-widest text-rose-400">
+            <i data-lucide="flame" class="w-3.5 h-3.5"></i>
+            <span>Red Folder • High Impact Only</span>
+          </div>
+          <h2 class="text-2xl md:text-3xl font-extrabold mt-1">Weekly High-Alert Gold (USD) News</h2>
+        </div>
+        <div class="rounded-full border border-[#5ed29c]/35 bg-[#5ed29c]/10 px-4 py-2 text-xs font-semibold text-[#5ed29c]" id="newsSessionStatus">
+          Current Session: --
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-white/10 bg-[#0b100f] overflow-hidden">
+        <div class="grid grid-cols-12 px-5 py-3 border-b border-white/10 text-[11px] font-jakarta font-bold uppercase tracking-wider text-white/45">
+          <div class="col-span-3 sm:col-span-2">Day / Window</div>
+          <div class="col-span-2 sm:col-span-2">Folder</div>
+          <div class="col-span-4 sm:col-span-5">Event (XAUUSD Impact)</div>
+          <div class="col-span-3 sm:col-span-3 text-right">Session</div>
+        </div>
+        <div class="divide-y divide-white/5 text-sm">
+          <div class="grid grid-cols-12 px-5 py-3.5 items-center hover:bg-white/[0.02]">
+            <div class="col-span-3 sm:col-span-2 font-mono text-xs text-white/75">Tue • 13:30 UTC</div>
+            <div class="col-span-2 sm:col-span-2"><span class="inline-flex items-center gap-1.5 rounded-full bg-rose-500/20 border border-rose-500/40 px-2.5 py-0.5 text-[11px] font-bold text-rose-400">RED • USD</span></div>
+            <div class="col-span-4 sm:col-span-5 font-semibold">Core CPI / CPI m/m &amp; y/y</div>
+            <div class="col-span-3 sm:col-span-3 text-right text-xs text-[#5ed29c] font-medium">New York</div>
+          </div>
+          <div class="grid grid-cols-12 px-5 py-3.5 items-center hover:bg-white/[0.02]">
+            <div class="col-span-3 sm:col-span-2 font-mono text-xs text-white/75">Wed • 19:00 UTC</div>
+            <div class="col-span-2 sm:col-span-2"><span class="inline-flex items-center gap-1.5 rounded-full bg-rose-500/20 border border-rose-500/40 px-2.5 py-0.5 text-[11px] font-bold text-rose-400">RED • USD</span></div>
+            <div class="col-span-4 sm:col-span-5 font-semibold">FOMC Statement &amp; Federal Funds Rate</div>
+            <div class="col-span-3 sm:col-span-3 text-right text-xs text-[#5ed29c] font-medium">New York</div>
+          </div>
+          <div class="grid grid-cols-12 px-5 py-3.5 items-center hover:bg-white/[0.02]">
+            <div class="col-span-3 sm:col-span-2 font-mono text-xs text-white/75">Thu • 13:30 UTC</div>
+            <div class="col-span-2 sm:col-span-2"><span class="inline-flex items-center gap-1.5 rounded-full bg-rose-500/20 border border-rose-500/40 px-2.5 py-0.5 text-[11px] font-bold text-rose-400">RED • USD</span></div>
+            <div class="col-span-4 sm:col-span-5 font-semibold">Core PPI &amp; Unemployment Claims</div>
+            <div class="col-span-3 sm:col-span-3 text-right text-xs text-[#5ed29c] font-medium">London / NY Overlap</div>
+          </div>
+          <div class="grid grid-cols-12 px-5 py-3.5 items-center hover:bg-white/[0.02]">
+            <div class="col-span-3 sm:col-span-2 font-mono text-xs text-white/75">Thu • 13:30 UTC</div>
+            <div class="col-span-2 sm:col-span-2"><span class="inline-flex items-center gap-1.5 rounded-full bg-rose-500/20 border border-rose-500/40 px-2.5 py-0.5 text-[11px] font-bold text-rose-400">RED • USD</span></div>
+            <div class="col-span-4 sm:col-span-5 font-semibold">Core Retail Sales &amp; Final GDP q/q</div>
+            <div class="col-span-3 sm:col-span-3 text-right text-xs text-[#5ed29c] font-medium">London / NY Overlap</div>
+          </div>
+          <div class="grid grid-cols-12 px-5 py-3.5 items-center hover:bg-white/[0.02]">
+            <div class="col-span-3 sm:col-span-2 font-mono text-xs text-white/75">Fri • 13:30 UTC</div>
+            <div class="col-span-2 sm:col-span-2"><span class="inline-flex items-center gap-1.5 rounded-full bg-rose-500/20 border border-rose-500/40 px-2.5 py-0.5 text-[11px] font-bold text-rose-400">RED • USD</span></div>
+            <div class="col-span-4 sm:col-span-5 font-semibold">Non-Farm Payrolls (NFP) &amp; Core PCE</div>
+            <div class="col-span-3 sm:col-span-3 text-right text-xs text-[#5ed29c] font-medium">London / NY Overlap</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Join the Max Club on Telegram (QR Scanner + @samiisone) -->
+  <section id="club" class="py-16 bg-[#090e0d]">
+    <div class="max-w-5xl mx-auto px-6">
+      <div class="rounded-3xl border border-white/10 bg-[#0c1211] p-8 md:p-10 grid md:grid-cols-12 gap-8 items-center">
+        <div class="md:col-span-4 flex justify-center">
+          <a href="https://t.me/samiisone" target="_blank" rel="noopener" class="block rounded-2xl overflow-hidden border border-white/15 bg-white p-2 shadow-2xl hover:scale-[1.02] transition">
+            <img src="images/telegram-qr.jpg" alt="Telegram @samiisone QR Scanner" class="w-52 h-52 object-contain rounded-xl" />
+          </a>
+        </div>
+        <div class="md:col-span-8 space-y-4">
+          <span class="inline-block text-[11px] font-jakarta font-bold uppercase tracking-widest text-[#5ed29c]">VIP Community</span>
+          <h2 class="text-3xl md:text-4xl font-extrabold tracking-tight">
+            Join the Max Club on Telegram
+          </h2>
+          <p class="text-sm text-white/70 leading-relaxed max-w-xl">
+            Scan the QR code or tap below to connect directly with <strong class="text-white">@samiisone</strong> for VIP access, live XAUUSD VSA climax breakdowns, and session updates.
+          </p>
+          <div class="pt-2 flex flex-wrap items-center gap-4">
+            <a href="https://t.me/samiisone" target="_blank" rel="noopener" class="inline-flex items-center gap-2.5 rounded-full bg-[#5ed29c] text-[#070b0a] font-bold text-sm px-7 py-3.5 hover:opacity-90 transition">
+              <i data-lucide="send" class="w-4 h-4"></i>
+              <span>Join @samiisone on Telegram</span>
+            </a>
+            <a href="vip.html" class="inline-flex items-center gap-2 rounded-full border border-white/20 text-white text-sm font-semibold px-6 py-3.5 hover:border-[#5ed29c] hover:text-[#5ed29c] transition">
+              <span>View VIP Preview</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-white/10 py-6 px-6 text-center text-xs text-white/45 bg-[#070b0a]">
+    XAUUSD.VSA • Experience-based VSA Climax AI on FBS MT5 Candles • Trading involves risk. Not financial advice.
+  </footer>
 
   <script>
     lucide.createIcons();
+
+    // 3-second slideshow
     const slides = document.querySelectorAll('.slide-img');
     const dots = document.querySelectorAll('#slideDots span');
     const captions = [
@@ -147,6 +289,52 @@
       dots[idx].className = 'w-2 h-2 rounded-full bg-[#5ed29c]';
       document.getElementById('slideCaption').textContent = captions[idx];
     }, 3000);
+
+    // Live UTC Market Sessions
+    const SESSIONS = [
+      { name: 'Sydney', start: 22, end: 7, desc: 'Asia-Pacific open • Low-to-moderate gold volume' },
+      { name: 'Tokyo', start: 0, end: 9, desc: 'Asian liquidity • Range & accumulation sweeps' },
+      { name: 'London', start: 8, end: 17, desc: 'High XAUUSD volatility • Stop hunts & climaxes' },
+      { name: 'New York', start: 13, end: 22, desc: 'Peak USD news & London/NY overlap liquidity' },
+    ];
+
+    function isSessionOpen(s, h) {
+      return s.start < s.end ? (h >= s.start && h < s.end) : (h >= s.start || h < s.end);
+    }
+
+    function updateSessions() {
+      const now = new Date();
+      const h = now.getUTCHours();
+      const utcStr = now.toISOString().slice(11, 19) + ' UTC';
+      document.getElementById('utcClock').textContent = utcStr;
+
+      const activeNames = [];
+      const grid = document.getElementById('sessionsGrid');
+      grid.innerHTML = SESSIONS.map(s => {
+        const open = isSessionOpen(s, h);
+        if (open) activeNames.push(s.name);
+        const hrs = String(s.start).padStart(2, '0') + ':00 – ' + String(s.end).padStart(2, '0') + ':00 UTC';
+        return `
+          <div class="rounded-2xl border ${open ? 'border-[#5ed29c]/60 bg-[#5ed29c]/10' : 'border-white/10 bg-[#0b100f]'} p-5 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-base font-bold">${s.name}</span>
+              <span class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full ${open ? 'bg-[#5ed29c] text-[#070b0a]' : 'bg-white/10 text-white/50'}">
+                ${open ? 'Active Now' : 'Closed'}
+              </span>
+            </div>
+            <div class="text-xs font-mono text-white/70 mt-2">${hrs}</div>
+            <p class="text-xs text-white/55 mt-2 leading-relaxed">${s.desc}</p>
+          </div>
+        `;
+      }).join('');
+
+      const runningText = activeNames.length ? activeNames.join(' + ') : 'Weekend / Market Closed';
+      document.getElementById('heroSessionBadge').textContent = 'Current Session: ' + runningText;
+      document.getElementById('newsSessionStatus').textContent = 'Current Running Session: ' + runningText;
+    }
+
+    updateSessions();
+    setInterval(updateSessions, 1000);
   </script>
 </body>
 </html>
